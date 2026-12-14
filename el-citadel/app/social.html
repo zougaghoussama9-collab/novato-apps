@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Sociale media · El Citadel</title>
+<meta name="theme-color" content="#faf6e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="El Citadel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body data-tab="home">
+<a class="skip" href="#main">Naar inhoud</a>
+<header class="head"><a class="back" href="index.html" data-back aria-label="Terug naar home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></a><span class="small">Sociale media</span></header>
+<main id="main">
+
+<div class="big"><div class="kicker">Volg ons</div><h1>Sociale media</h1></div>
+<div class="igp"><span class="av"><span><img src="img/logo.svg" alt="" width="46" height="33"></span></span><div><b>El Citadel</b><p>Op zoek naar een bruisende padelclub midden in de prachtige natuur? Welkom bij El Citadel! 📍Borsbeek</p></div></div>
+<div class="stack" style="margin-bottom:18px;gap:10px">
+<a class="btn" href="https://www.instagram.com/elcitadelpadel/" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#f9a94a,#e1306c,#833ab4);color:#fff">Instagram · @elcitadelpadel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+<a class="btn" href="https://www.facebook.com/ElCitadel/" target="_blank" rel="noopener" style="background:#1877f2;color:#fff">Facebook · El Citadel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+<a class="btn" href="https://www.linkedin.com/company/el-citadel/" target="_blank" rel="noopener" style="background:#0a66c2;color:#fff">LinkedIn · El Citadel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+</div>
+<h2 class="sec" style="padding-top:6px">Laatste Instagram-posts</h2>
+<div id="posts"></div>
+</main>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/backend.js?v=5"></script>
+<script src="js/ig-data.js"></script><script>
+$('#posts').innerHTML=IG.map(p=>`<a class="igpost" href="${p.url}" target="_blank" rel="noopener"><p>${esc(p.cap)}</p><small><span>${p.url.includes('/reel/')?'Reel':'Post'}</span><b>Bekijk op Instagram →</b></small></a>`).join('');
+</script>
+</body>
+</html>

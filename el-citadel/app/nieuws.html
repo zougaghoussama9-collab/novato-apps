@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Nieuws · El Citadel</title>
+<meta name="theme-color" content="#faf6e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="El Citadel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body data-tab="nieuws">
+<a class="skip" href="#main">Naar inhoud</a>
+
+<main id="main">
+<div class="big"><div class="kicker">Lo último</div><h1>Nieuws</h1><p>Updates, aankondigingen en verhalen uit onze comunidad.</p></div>
+<div class="wrap" id="feat"></div>
+<h2 class="sec">Recent</h2><div class="list" id="nl"></div>
+<h2 class="sec">Nieuwsbrieven</h2><div class="list" id="nb"></div>
+</main>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/backend.js?v=5"></script>
+<script>
+Backend.news().then(ALL=>{const [f,...r]=ALL;
+$('#feat').innerHTML=`<a class="hero-tile" href="artikel.html?id=${f.id}" style="background:var(--paper);color:var(--ink);border:1px solid var(--line)"><img src="${esc(f.img)}" alt=""><div class="in"><div class="kicker">${f.tag} · ${f.date}</div><div class="h" style="margin-top:6px">${esc(f.t)}</div><p style="opacity:1;color:var(--ink-2)">${esc(f.lead)}</p></div></a>`;
+$('#nl').innerHTML=r.map(n=>`<a class="cell" href="artikel.html?id=${n.id}"><img src="${esc(n.img)}" alt="" loading="lazy" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><span class="tx"><small>${n.tag} · ${n.date}</small><b>${esc(n.t)}</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a>`).join('');});
+$('#nb').innerHTML=NEWSLETTERS.map(m=>`<a class="cell" href="https://elcitadel.be/nieuwsbrief/${m.replace(' ','-')}" target="_blank" rel="noopener"><span class="ic" style="background:var(--peach-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></span><span class="tx"><b>Nieuwsbrief ${m}</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a>`).join('');
+</script>
+</body>
+</html>

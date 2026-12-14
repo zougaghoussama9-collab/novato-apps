@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Agenda · El Citadel</title>
+<meta name="theme-color" content="#faf6e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="El Citadel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body data-tab="agenda">
+<a class="skip" href="#main">Naar inhoud</a>
+
+<main id="main">
+<div class="big"><div class="kicker">¿Qué pasa?</div><h1>Agenda</h1><p><span class="live" id="src"></span></p></div>
+<div class="chips" id="ch"></div>
+<div id="list"><div class="list" style="margin-top:14px"><div class="ev"><div class="skel" style="width:52px;height:56px"></div><div class="tx"><div class="skel" style="height:14px;width:70%"></div></div></div></div></div>
+</main>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/backend.js?v=5"></script>
+<script src="js/events-snapshot.js?v=4"></script><script>
+let all=[],cat='Alles';
+function draw(){const cats=['Alles',...new Set(all.map(e=>categorize(e.t)[0]))];
+ $('#ch').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
+ const L=all.filter(e=>cat==='Alles'||categorize(e.t)[0]===cat);let out='',k='';
+ L.forEach(e=>{const s=parse(e.s),key=MONL[s.getMonth()]+' '+s.getFullYear();if(key!==k){if(k)out+='</div>';k=key;out+=`<div class="daygroup">${key}</div><div class="list">`}out+=evRow(e)});
+ $('#list').innerHTML=L.length?out+'</div>':'<p class="empty">Geen events in deze categorie</p>';}
+$('#ch').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;draw()});
+loadEvents().then(({list,live})=>{all=list.sort((a,b)=>parse(a.s)-parse(b.s));
+ $('#src').innerHTML=live?'<i></i> Live van elcitadel.be':'Laatst bijgewerkte agenda';draw();});
+</script>
+</body>
+</html>

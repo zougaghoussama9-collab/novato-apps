@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Home · El Citadel</title>
+<meta name="theme-color" content="#faf6e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="El Citadel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body data-tab="home">
+<a class="skip" href="#main">Naar inhoud</a>
+
+<main id="main">
+
+<div class="brandbar"><img src="img/logo.svg" alt="El Citadel" width="62" height="44"><a class="back" href="social.html" aria-label="Sociale media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></a></div>
+<div class="hello"><div class="kicker" id="greet">Bienvenidos</div><h1>Klaar voor<br>een <span>match?</span></h1></div>
+<div class="wrap" style="margin-bottom:10px"><a class="hero-tile banner" id="banner" hidden></a></div>
+<div class="wrap"><a class="hero-tile" href="boeken.html"><img src="img/club/IMG_4749.jpg" alt="De padelterreinen van El Citadel" width="1200" height="899" fetchpriority="high">
+  <div class="in"><div class="h">Boek een veld</div><p>Padel vanaf €16/u in de daluren. Reserveren via Playtomic.</p><span class="btn">Reserveren</span></div></a></div>
+<div class="grid2">
+  <a class="tile peach" href="trainers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 9.5 12 4.5 2 9.5l10 5 10-5Z"/><path d="M6 11.5V17c3 2 9 2 12 0v-5.5"/></svg><div><div class="h">Boek een les</div><small>Kies je trainer</small></div></a>
+  <a class="tile teal" href="agenda.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg><div><div class="h">Agenda</div><small id="nextShort">Wat staat er op?</small></div></a>
+  <a class="tile photo" href="galerij.html"><img src="img/club/Visuals-El-Citadel-2026-Q3-87.jpg" alt="" loading="lazy"><div class="t"><div class="h">Galerij</div></div></a>
+  <a class="tile yellow" href="teambuilding.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg><div><div class="h">Teambuilding</div><small>&amp; sportdagen</small></div></a>
+</div>
+<h2 class="sec">Deze week <a href="agenda.html">Agenda</a></h2>
+<div class="list" id="homeEv"><div class="ev"><div class="skel" style="width:52px;height:56px"></div><div class="tx"><div class="skel" style="height:14px;width:70%"></div></div></div></div>
+<h2 class="sec">Nieuws <a href="nieuws.html">Alles</a></h2>
+<div class="rail" id="homeNews"></div>
+<h2 class="sec">La Cantina</h2>
+<div class="wrap"><a class="hero-tile" href="cantina.html" style="background:var(--peach);color:var(--ink)"><img src="img/club/DOP_3769-1024x683.jpg" alt="Het terras van La Cantina" width="1024" height="683" loading="lazy"><div class="in"><div class="h">Het kloppende hart van de club</div><p>Elke dag open vanaf 09.00. Verwarmd terras.</p></div></a></div>
+<p class="foot">El Citadel · Verlengde Schanslaan, 2150 Borsbeek</p>
+</main>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/backend.js?v=5"></script>
+<script src="js/events-snapshot.js?v=4"></script><script>
+const h=new Date().getHours();$('#greet').textContent=h<12?'Goeiemorgen':h<18?'Goeiemiddag':'Goeienavond';
+Backend.news().then(N=>{$('#homeNews').innerHTML=N.slice(0,5).map(n=>`<a class="card" href="artikel.html?id=${n.id}"><img src="${esc(n.img)}" alt="" loading="lazy"><div><span class="kicker">${esc(n.tag)}</span><b>${esc(n.t)}</b></div></a>`).join('');});
+Backend.banner().then(b=>{if(!b)return;const el=$('#banner');el.hidden=false;el.href=b.link_url||'#';if(b.link_url&&b.link_url.startsWith('http')){el.target='_blank';el.rel='noopener'}
+ el.innerHTML=(b.image_url?`<img src="${esc(b.image_url)}" alt="">`:'')+`<div class="in"><div class="h">${esc(b.title)}</div>${b.text?`<p>${esc(b.text)}</p>`:''}</div>`;});
+loadEvents().then(({list})=>{const up=list.sort((a,b)=>parse(a.s)-parse(b.s)).slice(0,4);
+  $('#homeEv').innerHTML=up.length?up.map(evRow).join(''):'<p class="empty">Geen events gepland</p>';
+  const special=list.find(e=>!/rack/i.test(e.t));if(special)$('#nextShort').textContent=special.t;});
+</script>
+</body>
+</html>

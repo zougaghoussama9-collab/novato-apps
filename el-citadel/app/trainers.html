@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Kies je trainer · El Citadel</title>
+<meta name="theme-color" content="#faf6e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="El Citadel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body data-tab="home">
+<a class="skip" href="#main">Naar inhoud</a>
+<header class="head"><a class="back" href="index.html" id="bk" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></a><span class="small" id="ttl">Boek een les</span></header>
+<main id="main">
+
+<!-- 1. trainers -->
+<section id="vList">
+  <div class="big"><div class="kicker">Padelschool &amp; tennis</div><h1>Kies je trainer</h1><p>Bekijk wanneer je trainer vrij is en boek meteen je les. Een losse les kost <b>€50 per uur</b>, ongeacht het aantal spelers.</p></div>
+  <div class="seg" role="tablist"><button role="tab" aria-selected="true" data-s="padel">Padel</button><button role="tab" aria-selected="false" data-s="tennis">Tennis</button></div>
+  <div id="trainers" class="tr-list"><div class="tr-card"><div class="skel" style="width:76px;height:76px;border-radius:18px"></div><div class="tx"><div class="skel" style="height:16px;width:60%"></div></div></div></div>
+  <div id="mine"></div>
+  <div class="list" style="margin-top:18px"><a class="cell" href="lessen.html"><span class="tx"><b>Wintercyclus of liever geen vaste trainer?</b><small>8 weken les vanaf €160 pp · bekijk alle formules</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a></div>
+</section>
+
+<!-- 2. beschikbaarheid -->
+<section id="vTrainer" hidden>
+  <div class="tr-hero"><img id="tPhoto" alt=""><div><div class="kicker" id="tSport"></div><h1 id="tName"></h1></div></div>
+  <p class="tr-bio" id="tBio"></p>
+  <h2 class="sec">Kies een uur</h2>
+  <div class="weeknav"><button id="prev" aria-label="Vorige week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></button><b id="wk"></b><button id="next" aria-label="Volgende week" style="transform:scaleX(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></button></div>
+  <div id="days"></div>
+</section>
+
+<!-- 3. gegevens -->
+<section id="vForm" hidden>
+  <div class="big"><div class="kicker">Bijna klaar</div><h1>Je les</h1></div>
+  <div class="list"><div class="cell"><span class="ic" id="fPh" style="background:var(--peach-soft);overflow:hidden;padding:0"></span><span class="tx"><b id="fWho"></b><small id="fWhen"></small></span></div></div>
+  <form class="form" id="f" novalidate style="margin-top:14px">
+    <div class="f"><label for="n">Naam</label><input id="n" autocomplete="name" enterkeyhint="next" required><div class="err">Vul je naam in</div></div>
+    <div class="f"><label for="t">Telefoon</label><input id="t" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next"><div class="err">Vul je telefoon of e-mail in</div></div>
+    <div class="f"><label for="em">E-mail</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" enterkeyhint="next"></div>
+    <div class="f"><label for="lv">Niveau</label><select id="lv"><option>Beginner</option><option>P100 – P200</option><option>P200 – P300</option><option>P300 – P400</option><option>P400+</option></select></div>
+    <div class="f"><label for="sp">Met hoeveel spelers?</label><select id="sp"><option>Alleen</option><option>Met 2</option><option>Met 3</option><option>Met 4</option></select></div>
+    <div class="f"><label for="m">Opmerking (optioneel)</label><textarea id="m" enterkeyhint="done"></textarea></div>
+    <button class="btn court" type="submit">Boek deze les</button>
+  </form>
+  <p class="muted" style="padding:10px 18px 0">De club bevestigt je les zo snel mogelijk. Betalen doe je in de club.</p>
+</section>
+
+<!-- 4. klaar -->
+<section id="vDone" hidden>
+  <div class="big"><div class="kicker">¡Vamos!</div><h1>Les aangevraagd</h1><p id="dTxt"></p></div>
+  <div class="stack"><button class="btn court" id="dBack">Terug naar de trainers</button></div>
+</section>
+
+</main>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/backend.js?v=5"></script>
+<script src="js/trainers.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beheer · El Citadel app</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<script>if(location.pathname.includes("/beheer/"))document.documentElement.classList.add("inapp-mode")</script>
+
+<!-- LOGIN -->
+<section id="login" class="login" hidden>
+  <form class="login-card" id="loginForm">
+    <img src="logo.svg" alt="El Citadel" width="90" height="64">
+    <h1>Beheer</h1>
+    <p class="muted">Log in om de app aan te passen.</p>
+    <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Wachtwoord</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Inloggen</button>
+    <p class="err" id="loginErr" role="alert"></p>
+    <p class="by">Een product van Novato Digital</p>
+    <p class="inapp" hidden style="text-align:center;margin-top:10px"><a class="link" href="../meer.html">← Terug naar de app</a></p>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="shell" class="shell" hidden>
+  <aside class="side">
+    <div class="brand"><img src="logo.svg" alt="" width="44" height="32"><div><b id="clubName">El Citadel</b><small>Beheer app</small></div></div>
+    <nav id="nav">
+      <a href="#overzicht" data-v="overzicht"><span>◎</span>Overzicht</a>
+      <a href="#nieuws" data-v="nieuws"><span>✎</span>Nieuws</a>
+      <a href="#fotos" data-v="fotos"><span>▣</span>Foto’s</a>
+      <a href="#banners" data-v="banners"><span>★</span>Banners</a>
+      <a href="#push" data-v="push"><span>➤</span>Pushmeldingen</a>
+      <a href="#boekingen" data-v="boekingen"><span>✓</span>Lesboekingen <em id="bookBadge" data-badge="book" hidden></em></a>
+      <a href="#trainers" data-v="trainers"><span>☺</span>Trainers</a>
+      <a href="#lessen" data-v="lessen"><span>☰</span>Lesaanvragen <em id="lesBadge" data-badge="les" hidden></em></a>
+    </nav>
+    <div class="side-foot"><a class="link inapp" href="../meer.html" hidden>← Terug naar de app</a><span id="who"></span><button class="link" id="logout">Uitloggen</button></div>
+  </aside>
+
+  <!-- gsm: bovenbalk, menubalk onderaan en 'Meer'-blad -->
+  <header class="mbar"><img src="logo.svg" alt="" width="34" height="24"><b id="mTitle">Overzicht</b><a class="mback inapp" href="../meer.html" hidden>App</a></header>
+  <nav class="tabs" aria-label="Menu">
+    <a href="#overzicht" data-v="overzicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Overzicht</span></a>
+    <a href="#boekingen" data-v="boekingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18M8 15l2.5 2.5L16 12"/></svg><span>Boekingen</span><em data-badge="book" hidden></em></a>
+    <a href="#trainers" data-v="trainers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Trainers</span></a>
+    <a href="#push" data-v="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>Push</span></a>
+    <button type="button" id="moreBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Meer</span><em data-badge="les" hidden></em></button>
+  </nav>
+  <div class="sheet" id="sheet" hidden><div class="sheet-in" role="dialog" aria-label="Meer">
+    <div class="grab"></div>
+    <a href="#nieuws" data-v="nieuws"><span>✎</span>Nieuws</a>
+    <a href="#fotos" data-v="fotos"><span>▣</span>Foto’s</a>
+    <a href="#banners" data-v="banners"><span>★</span>Banners</a>
+    <a href="#lessen" data-v="lessen"><span>☰</span>Lesaanvragen<em data-badge="les" hidden></em></a>
+    <a class="inapp" href="../meer.html" hidden><span>←</span>Terug naar de app</a>
+    <button type="button" id="mLogout"><span>⎋</span>Uitloggen</button>
+    <p class="who" id="mWho"></p>
+  </div></div>
+  <main class="main" id="view"></main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Boek een les · El Citadel</title>
+<meta name="theme-color" content="#faf6e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="El Citadel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body data-tab="home">
+<a class="skip" href="#main">Naar inhoud</a>
+<header class="head"><a class="back" href="trainers.html" data-back aria-label="Terug naar trainers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></a><span class="small">Lesaanvraag</span></header>
+
+<main id="main">
+<div class="big"><div class="kicker">Padelschool</div><h1>Lesaanvraag</h1><p>Geen vaste trainer nodig? Kies je formule en stuur je aanvraag. De club neemt contact met je op.</p></div>
+<div class="seg" role="tablist"><button role="tab" aria-selected="true" data-s="padel">Padel</button><button role="tab" aria-selected="false" data-s="tennis">Tennis</button></div>
+<div class="form" id="opts" role="radiogroup" aria-label="Formule"></div>
+<h2 class="sec">Jouw gegevens</h2>
+<form class="form" id="f" novalidate>
+  <div class="f"><label for="n">Naam</label><input id="n" autocomplete="name" enterkeyhint="next" required><div class="err">Vul je naam in</div></div>
+  <div class="f"><label for="em">E-mail</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" enterkeyhint="next"></div>
+  <div class="f"><label for="t">Telefoon</label><input id="t" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next"></div>
+  <div class="f"><label for="lv">Niveau</label><select id="lv"><option>Beginner</option><option>P100 – P200</option><option>P200 – P300</option><option>P300 – P400</option><option>P400+</option></select></div>
+  <div class="f"><label for="sp">Medespelers</label><select id="sp"><option>Ik zoek nog medespelers</option><option>Ik kom met 1 persoon</option><option>Ik kom met 2 personen</option><option>Ik kom met 3 personen</option></select></div>
+  <div class="f"><label for="m">Voorkeur dag of uur</label><textarea id="m" enterkeyhint="done"></textarea></div>
+  <button class="btn court" type="submit">Verstuur aanvraag</button>
+</form>
+<p class="muted" id="to"></p>
+</main>
+<script src="js/content.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/backend.js?v=5"></script>
+<script>
+let sport='padel',pick=0;
+function draw(){$('#opts').innerHTML=LESSONS[sport].map((l,i)=>`<button type="button" class="opt" role="radio" aria-checked="${i===pick}" data-i="${i}"><span class="dot"></span><span class="tx"><b>${l.k}</b><small>${l.d}</small></span><span class="pr">${l.p}</span></button>`).join('');
+ $('#to').textContent='Je aanvraag komt rechtstreeks bij '+(sport==='padel'?'de padelschool':'de tennisschool')+' van El Citadel terecht.';}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sport=b.dataset.s;pick=0;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;pick=+b.dataset.i;draw()});
+draw();
+$('#f').addEventListener('submit',e=>{e.preventDefault();const n=$('#n');
+ if(!n.value.trim()){n.parentElement.classList.add('bad');n.focus();return}n.parentElement.classList.remove('bad');
+ const L=LESSONS[sport][pick],to='tom@elcitadel.be';
+ const body=`Hallo El Citadel,\n\nIk wil graag een les boeken.\n\nSport: ${sport}\nFormule: ${L.k}, ${L.d} (${L.p})\nNaam: ${n.value}\nTelefoon: ${$('#t').value}\nNiveau: ${$('#lv').value}\nMedespelers: ${$('#sp').value}\nVoorkeur: ${$('#m').value}\n\nVerstuurd via de El Citadel app`;
+ const btn=e.submitter;btn.disabled=true;btn.textContent='Versturen…';
+ Backend.lessonRequest({sport,formula:`${L.k}, ${L.d} (${L.p})`,name:n.value.trim(),phone:$('#t').value.trim()||null,email:$('#em').value.trim()||null,level:$('#lv').value,players:$('#sp').value,message:$('#m').value.trim()||null})
+  .then(()=>{Backend.track('tap:lesson');$('#f').innerHTML=`<div class="note" style="margin:0"><b>Bedankt, ${esc(n.value.trim())}!</b><br>Je aanvraag is goed ontvangen. De club neemt snel contact met je op.</div>`;$('#to').textContent='';})
+  .catch(err=>{if(navigator.onLine)Backend.report('Lesaanvraag mislukt: '+String(err&&err.message).slice(0,200));btn.disabled=false;btn.textContent='Verstuur aanvraag';location.href=`mailto:${to}?subject=${encodeURIComponent('Lesaanvraag: '+L.k)}&body=${encodeURIComponent(body)}`;toast('Geen verbinding: je mail-app opent met je aanvraag');});});
+</script>
+</body>
+</html>
