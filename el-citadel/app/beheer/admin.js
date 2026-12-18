@@ -5,6 +5,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fmt = d => new Date(d).toLocaleString('nl-BE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtDay = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 let CLUB = null;
+let COACH = null; /* lijst trainer-id's als een coach inlogt, anders null */
+let UID = null;
 
 function toast(msg, bad = false) {
   const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', bad); t.classList.add('on');
@@ -37,8 +39,18 @@ async function bootInner() {
   const { data: club, error } = await sb.from('clubs').select('*').eq('slug', window.CONFIG.CLUB_SLUG).single();
   if (error) return fail(error);
   const { data: ok } = await sb.rpc('is_club_admin', { c: club.id });
-  if (!ok) { await sb.auth.signOut(); showLogin('Dit account heeft geen beheerrechten voor deze club.'); return; }
+  UID = session.user.id; COACH = null;
+  if (!ok) {
+    const { data: mine } = await sb.from('trainers').select('id').eq('club_id', club.id).eq('user_id', UID);
+    if (!mine || !mine.length) { await sb.auth.signOut(); showLogin('Dit account heeft geen beheerrechten voor deze club.'); return; }
+    COACH = mine.map(t => t.id);
+  }
   CLUB = club;
+  document.body.classList.toggle('coach', !!COACH);
+  if (COACH) { document.title = 'Coachpaneel · El Citadel'; const s = document.querySelector('.brand small'); if (s) s.textContent = 'Coachpaneel'; }
+  document.querySelectorAll('#nav a, .tabs a, .sheet a[data-v]').forEach(a => { a.hidden = !!COACH && !['boekingen', 'trainers'].includes(a.dataset.v); });
+  if ($('#moreBtn')) $('#moreBtn').hidden = !!COACH;
+  if (COACH && !['#boekingen', '#trainers'].includes(location.hash)) location.hash = '#trainers';
   $('#clubName').textContent = club.name;
   $('#who').textContent = session.user.email; $('#mWho').textContent = 'Ingelogd als ' + session.user.email;
   $('#login').hidden = true; $('#shell').hidden = false;
@@ -64,8 +76,9 @@ $('#mLogout').addEventListener('click', () => $('#logout').click());
 const VIEWS = { overzicht, nieuws, fotos, banners, push, lessen, boekingen, trainers };
 function route() {
   const v = (location.hash || '#overzicht').slice(1);
-  const fn = VIEWS[v] || overzicht;
-  const cur = VIEWS[v] ? v : 'overzicht';
+  const ok = VIEWS[v] && (!COACH || ['boekingen', 'trainers'].includes(v));
+  const fn = ok ? VIEWS[v] : COACH ? trainers : overzicht;
+  const cur = ok ? v : COACH ? 'trainers' : 'overzicht';
   document.querySelectorAll('#nav a, .tabs a, .sheet a[data-v]').forEach(a => a.dataset.v === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#moreBtn').classList.toggle('on', ['nieuws', 'fotos', 'banners', 'lessen'].includes(cur));
   $('#mTitle').textContent = TITLES[cur] || 'Beheer';
@@ -76,6 +89,11 @@ function route() {
 addEventListener('hashchange', () => CLUB && route());
 
 async function refreshBadge() {
+  if (COACH) {
+    const { count: nb } = await sb.from('lesson_bookings').select('id', { count: 'exact', head: true }).in('trainer_id', COACH).eq('status', 'aangevraagd').gte('starts_at', new Date().toISOString());
+    document.querySelectorAll('[data-badge=book]').forEach(c => { c.hidden = !nb; c.textContent = nb || ''; });
+    return;
+  }
   const { count } = await sb.from('lesson_requests').select('id', { count: 'exact', head: true }).eq('club_id', CLUB.id).eq('status', 'nieuw');
   document.querySelectorAll('[data-badge=les]').forEach(b => { b.hidden = !count; b.textContent = count || ''; });
   const { count: nb } = await sb.from('lesson_bookings').select('id', { count: 'exact', head: true }).eq('club_id', CLUB.id).eq('status', 'aangevraagd').gte('starts_at', new Date().toISOString());
@@ -89,7 +107,7 @@ async function upload(file) {
   const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
-  const path = `${CLUB.id}/${crypto.randomUUID()}.jpg`;
+  const path = COACH ? `coach/${UID}/${crypto.randomUUID()}.jpg` : `${CLUB.id}/${crypto.randomUUID()}.jpg`;
   const { error } = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
   if (error) throw error;
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
@@ -304,8 +322,8 @@ async function boekingen() {
   const past = location.search.includes('oud');
   const since = new Date(Date.now() - (past ? 60 : 0) * 864e5 - 3600e3).toISOString();
   const [{ data, error }, { data: tr }] = await Promise.all([
-    sb.from('lesson_bookings').select('*').eq('club_id', CLUB.id).gte('starts_at', since).order('starts_at').limit(400),
-    sb.from('trainers').select('id, name').eq('club_id', CLUB.id),
+    (COACH ? sb.from('lesson_bookings').select('*').in('trainer_id', COACH) : sb.from('lesson_bookings').select('*').eq('club_id', CLUB.id)).gte('starts_at', since).order('starts_at').limit(400),
+    COACH ? sb.from('trainers').select('id, name').in('id', COACH) : sb.from('trainers').select('id, name').eq('club_id', CLUB.id),
   ]);
   if (error) throw error;
   const T = Object.fromEntries((tr || []).map(t => [t.id, t.name]));
@@ -355,21 +373,22 @@ const TRAINER_FIELDS = [
   { name: 'photo_url', label: 'Foto', type: 'image' },
   { name: 'active', label: 'Zichtbaar in de app', type: 'checkbox', value: true },
 ];
+const COACH_FIELDS = TRAINER_FIELDS.filter(f => ['bio', 'photo_url'].includes(f.name));
 const t5 = t => (t || '').slice(0, 5);
 async function trainers() {
   const [{ data, error }, { data: hours }, { data: exc }] = await Promise.all([
-    sb.from('trainers').select('*').eq('club_id', CLUB.id).order('sort').order('name'),
-    sb.from('trainer_hours').select('*').eq('club_id', CLUB.id).order('weekday').order('start_time'),
-    sb.from('trainer_exceptions').select('*').eq('club_id', CLUB.id).gte('day', new Date().toISOString().slice(0, 10)).order('day'),
+    (COACH ? sb.from('trainers').select('*').in('id', COACH) : sb.from('trainers').select('*').eq('club_id', CLUB.id)).order('sort').order('name'),
+    (COACH ? sb.from('trainer_hours').select('*').in('trainer_id', COACH) : sb.from('trainer_hours').select('*').eq('club_id', CLUB.id)).order('weekday').order('start_time'),
+    (COACH ? sb.from('trainer_exceptions').select('*').in('trainer_id', COACH) : sb.from('trainer_exceptions').select('*').eq('club_id', CLUB.id)).gte('day', new Date().toISOString().slice(0, 10)).order('day'),
   ]);
   if (error) throw error;
-  $('#view').innerHTML = `<div class="vhead"><div><h1>Trainers</h1><p>Trainers met hun vaste uren. Spelers zien de vrije uren in de app en boeken per uur.</p></div><button class="btn primary" id="add">+ Nieuwe trainer</button></div>
+  $('#view').innerHTML = `<div class="vhead">${COACH ? '<div><h1>Mijn profiel</h1><p>Pas je voorstelling, foto en uren aan. Spelers zien je vrije uren meteen in de app.</p></div>' : '<div><h1>Trainers</h1><p>Trainers met hun vaste uren. Spelers zien de vrije uren in de app en boeken per uur.</p></div><button class="btn primary" id="add">+ Nieuwe trainer</button>'}</div>
     ${data.length ? data.map(t => {
       const H = hours.filter(h => h.trainer_id === t.id), E = exc.filter(x => x.trainer_id === t.id);
       return `<div class="card trainer">
         <div class="item" style="border:0;padding:0">${t.photo_url ? `<img src="${esc(t.photo_url)}" alt="">` : '<img alt="">'}
           <div class="tx"><b>${esc(t.name)} ${t.active ? '' : '<span class="pill off">verborgen</span>'}</b><small>${sportLabel(t.sports)}${t.bio ? ' · ' + esc(t.bio.slice(0, 80)) : ''}</small></div>
-          <div class="acts"><button class="btn" data-edit="${t.id}">Wijzig</button><button class="btn danger" data-del="${t.id}" aria-label="Verwijder">✕</button></div></div>
+          <div class="acts"><button class="btn" data-edit="${t.id}">Wijzig</button>${COACH ? '' : `<button class="btn danger" data-del="${t.id}" aria-label="Verwijder">✕</button>`}</div></div>
         <div class="tcols">
           <div><h3>Vaste uren</h3>${H.map(h => `<div class="hrow">${WD[h.weekday]} ${t5(h.start_time)}–${t5(h.end_time)}<button class="x" data-delh="${h.id}" aria-label="Verwijder">✕</button></div>`).join('') || '<p class="muted">Nog geen uren. Zonder uren kan niemand boeken.</p>'}
             <button class="btn" data-addh="${t.id}">+ Uren toevoegen</button></div>
@@ -378,11 +397,11 @@ async function trainers() {
         </div></div>`;
     }).join('') : '<p class="empty">Nog geen trainers. Voeg de eerste toe met foto en vaste uren.</p>'}`;
   const save = (row, v) => { const { sport, ...rest } = v; rest.sports = SPORTS[sport] || ['padel']; return row ? sb.from('trainers').update(rest).eq('id', row.id) : sb.from('trainers').insert({ ...rest, club_id: CLUB.id }); };
-  $('#add').onclick = () => openForm('Nieuwe trainer', TRAINER_FIELDS, {}, v => save(null, v).then(r => { if (r.error) throw r.error; toast('Trainer toegevoegd. Voeg nu de vaste uren toe.'); }));
+  if ($('#add')) $('#add').onclick = () => openForm('Nieuwe trainer', TRAINER_FIELDS, {}, v => save(null, v).then(r => { if (r.error) throw r.error; toast('Trainer toegevoegd. Voeg nu de vaste uren toe.'); }));
   $('#view').onclick = async e => {
     const g = a => e.target.closest(`[${a}]`)?.getAttribute(a);
-    if (g('data-edit')) { const t = data.find(x => x.id === g('data-edit')); openForm('Trainer wijzigen', TRAINER_FIELDS, { ...t, sport: sportLabel(t.sports) }, v => save(t, v).then(r => { if (r.error) throw r.error; toast('Opgeslagen'); })); }
-    if (g('data-del') && await confirmDelete('Deze trainer en al zijn boekingen')) { const r = await sb.from('trainers').delete().eq('id', g('data-del')); r.error ? fail(r.error) : (toast('Verwijderd'), route()); }
+    if (g('data-edit')) { const t = data.find(x => x.id === g('data-edit')); openForm(COACH ? 'Mijn profiel' : 'Trainer wijzigen', COACH ? COACH_FIELDS : TRAINER_FIELDS, { ...t, sport: sportLabel(t.sports) }, v => save(t, v).then(r => { if (r.error) throw r.error; toast('Opgeslagen'); })); }
+    if (g('data-del') && !COACH && await confirmDelete('Deze trainer en al zijn boekingen')) { const r = await sb.from('trainers').delete().eq('id', g('data-del')); r.error ? fail(r.error) : (toast('Verwijderd'), route()); }
     if (g('data-delh')) { const r = await sb.from('trainer_hours').delete().eq('id', g('data-delh')); r.error ? fail(r.error) : route(); }
     if (g('data-delx')) { const r = await sb.from('trainer_exceptions').delete().eq('id', g('data-delx')); r.error ? fail(r.error) : route(); }
     if (g('data-addh')) {

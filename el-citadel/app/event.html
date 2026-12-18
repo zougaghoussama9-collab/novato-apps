@@ -26,21 +26,22 @@
 <div class="prose" id="d"></div>
 <div class="stack" id="act"></div>
 </main>
-<script src="js/content.js?v=4"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/content.js?v=7"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/config.js?v=5"></script>
 <script src="js/backend.js?v=5"></script>
 <script src="js/events-snapshot.js?v=4"></script><script>
 const id=new URLSearchParams(location.search).get('id');
 loadEvents().then(({list})=>{const e=list.find(x=>String(x.id)===id);if(!e){$('#t').textContent='Event niet gevonden';return}
+ if(/rack/i.test(e.t))e.cost='€1 leden · €5 niet-leden';
  document.title=e.t+' · El Citadel';$('.head .small').textContent=e.t;
  const s=parse(e.s),en=parse(e.e);$('#img').src=e.img||evImg(e);$('#img').onerror=function(){this.src=evImg(e)};
  $('#cat').textContent=categorize(e.t)[0];$('#t').textContent=e.t;
- $('#facts').innerHTML=`<div class="cell"><span class="ic" style="background:var(--peach-soft)">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>'}</span><span class="tx"><b>${DAYL[s.getDay()]} ${s.getDate()} ${MONL[s.getMonth()]}</b><small>${hm(s)} – ${hm(en)}</small></span></div>
+ $('#facts').innerHTML=`<div class="cell"><span class="ic" style="background:var(--peach-soft)">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>'}</span><span class="tx"><b>${DAYL[s.getDay()]} ${s.getDate()} ${MONL[s.getMonth()]}</b><small>${e.when||hm(s)+' – '+hm(en)}</small></span></div>
   <div class="cell"><span class="ic" style="background:var(--teal-soft)">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'}</span><span class="tx"><b>El Citadel</b><small>Verlengde Schanslaan, 2150 Borsbeek</small></span></div>`+(e.cost?`<div class="cell"><span class="ic" style="background:#fbf0c2">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg>'}</span><span class="tx"><b>${esc(e.cost)}</b></span></div>`:'');
  $('#d').innerHTML=e.html||('<p>'+esc(e.d)+'</p>');
- const reg=/playtomic/i.test(e.d)||/rack|dinner|jingle/i.test(e.t);
- $('#act').innerHTML=(reg?`<a class="btn court" href="https://playtomic.com/clubs/el-citadel" target="_blank" rel="noopener">Inschrijven via Playtomic</a>`:/stage/i.test(e.t)?`<a class="btn court" href="lessen.html">Inschrijven</a>`:'')+
+ const reg=!/rack/i.test(e.t)&&(/playtomic/i.test(e.d)||/dinner|jingle/i.test(e.t));
+ $('#act').innerHTML=(/rack/i.test(e.t)?`<a class="btn court" href="https://chat.whatsapp.com/FCXsaVyT3oM0ooxBT82PpR" target="_blank" rel="noopener">Inschrijven via WhatsApp</a>`:reg?`<a class="btn court" href="https://playtomic.com/clubs/el-citadel" target="_blank" rel="noopener">Inschrijven via Playtomic</a>`:/stage/i.test(e.t)?`<a class="btn court" href="lessen.html">Inschrijven</a>`:'')+
   `<button class="btn line" id="ics">Zet in mijn agenda</button><a class="btn line" href="${e.url}" target="_blank" rel="noopener">Bekijk op elcitadel.be</a>`;
  $('#ics').onclick=()=>addToCalendar({id:e.id,title:e.t,start:s,end:en,location:'El Citadel, Verlengde Schanslaan, 2150 Borsbeek',url:e.url,description:e.d});
 });

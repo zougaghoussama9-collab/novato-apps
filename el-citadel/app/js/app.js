@@ -34,9 +34,18 @@ const ICON = {
 const head = $('.head');
 if (head) addEventListener('scroll', () => head.classList.toggle('scrolled', scrollY > 40), { passive: true });
 
-/* back button: real history when possible */
+/* terugknop: ga naar de pagina waar je echt vandaan kwam (de app onthoudt dat zelf) */
+const HERE = location.pathname.split('/').pop() + location.search;
+let PREV = null;
+try {
+  const st = JSON.parse(sessionStorage.getItem('ec-stack') || '[]');
+  if (st.length && st[st.length - 1] === HERE) st.pop();            // pagina herladen
+  else if (st.length > 1 && st[st.length - 2] === HERE) st.splice(-2); // teruggekeerd
+  PREV = st.length ? st[st.length - 1] : null;
+  st.push(HERE); sessionStorage.setItem('ec-stack', JSON.stringify(st.slice(-30)));
+} catch (e) {}
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', e => {
-  if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); }
+  if (PREV && PREV !== HERE) { e.preventDefault(); location.href = PREV; }
 }));
 
 function toast(msg) {
@@ -47,7 +56,8 @@ function toast(msg) {
 /* ---------- events: live van elcitadel.be, met snapshot als reserve ---------- */
 function categorize(title) {
   const t = title.toLowerCase();
-  if (t.includes('stage') || t.includes('les')) return ['Lessen', ''];
+  if (t.includes('stage') || t.includes('lessenreeks')) return ['Stages', ''];
+  if (t.includes('les')) return ['Lessen', ''];
   if (t.includes('rack')) return ['Rack & Snack', 'y'];
   if (t.includes('dinner') || t.includes('sjansen') || t.includes('jingle')) return ['Events', 'p'];
   return ['Club', ''];
@@ -80,12 +90,37 @@ function withWeekly(list) {
     const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     if (out.some(e => e.s.startsWith(day + ' 12') && /rack/i.test(e.t))) continue;
     out.push({ id: 'rs-' + day, t: 'Rack & Snack Wednesdays', s: day + ' 12:00:00', e: day + ' 14:00:00', cost: '', img: '',
-      d: 'Elke woensdag van 12u tot 14u: padel en een hapje. Inschrijven via Playtomic.',
-      html: '<p>Elke woensdag van <strong>12u tot 14u</strong>: een potje padel, een lekkere bite en vooral veel gezelligheid.</p><p>Inschrijven via Playtomic.</p>',
+      d: 'Elke woensdag van 12u tot 14u: padel en een hapje. Inschrijven via onze WhatsApp-groep.',
+      html: '<p>Elke woensdag van <strong>12u tot 14u</strong>: een potje padel, een lekkere bite en vooral veel gezelligheid.</p><p>Inschrijven via onze WhatsApp-groep.</p>',
       url: 'https://elcitadel.be/agenda/' });
   }
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  MAANDSTAGES.forEach(([m, days, topic]) => days.forEach(day => {
+    const date = `${m}-${pad(day)}`;
+    if (new Date(date + 'T23:59:00') < now) return;
+    if (out.some(e => e.s.startsWith(date) && /stage/i.test(e.t))) return;
+    out.push({ id: 'st-' + date, t: `Maandstage: ${topic}`, s: date + ' 10:00:00', e: date + ' 12:00:00', cost: '2 dagen: leden €60 · niet-leden €80', img: '',
+      d: `Maandstage ${days.join(' & ')} ${MONTHNAME[+m.slice(5) - 1]}. Onderwerp: ${topic}.`,
+      html: `<p><strong>${days.join(' & ')} ${MONTHNAME[+m.slice(5) - 1]}</strong>, telkens van 10u tot 12u</p><p>Onderwerp: ${topic}</p><h3>Prijzen</h3><ul><li>2 dagen: leden €60, niet-leden €80</li><li>1 dag: leden €30, niet-leden €40</li></ul>`,
+      url: 'https://elcitadel.be/lessen/' });
+  }));
+  if (new Date('2027-03-28T23:59:00') >= now && !out.some(e => e.id === 'lr-2027'))
+    out.push({ id: 'lr-2027', t: 'Nieuwe lessenreeks: 8 lessen', s: '2027-01-11 00:00:00', e: '2027-03-14 23:59:00', when: 'start week van 11 januari',
+      cost: '€240 pp (4 pers) · €295 pp (3 pers) · €405 pp (2 pers)', img: '',
+      d: '8 lessen van anderhalf uur, start in de week van 11 januari.',
+      html: '<p><strong>8 lessen van anderhalf uur</strong>, start in de week van 11 januari.</p><h3>Lesweken</h3><ol><li>week van 11/1</li><li>week van 18/1</li><li>week van 25/1</li><li>week van 1/2</li><li>week van 15/2</li><li>week van 22/2</li><li>week van 1/3</li><li>week van 8/3</li></ol><h3>Inhaalweken</h3><p>Week van 15/3 en week van 22/3. Desnoods kunnen lessen ook worden ingehaald in de week van 8/2 (krokusvakantie).</p><h3>Prijzen</h3><ul><li>4 personen: €240 pp</li><li>3 personen: €295 pp</li><li>2 personen: €405 pp</li></ul><p>Info en inschrijven: <a href="mailto:padelschool@elcitadel.be">padelschool@elcitadel.be</a></p>',
+      url: 'https://elcitadel.be/lessen/' });
   return out;
 }
+const MONTHNAME = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const MAANDSTAGES = [
+  ['2027-01', [12, 14], 'lob & lob halen'],
+  ['2027-02', [16, 18], 'verdediging op dubbele ramen'],
+  ['2027-03', [16, 18], 'voor wie is welke bal? (nadruk op tactiek)'],
+  ['2027-04', [13, 15], 'ritme van de slag (welke snelheid speel ik bij welke bal?)'],
+  ['2027-05', [11, 13], 'aanvallende smash & verdedigen'],
+  ['2027-06', [15, 17], 'opslag, terugslag en wedstrijden'],
+];
 async function loadEvents() {
   const today = new Date(); const ymd = today.toISOString().slice(0, 10);
   try {
@@ -114,7 +149,7 @@ function evImg(e) {
 function evRow(e) {
   const s = parse(e.s), en = parse(e.e), [cat, cls] = categorize(e.t);
   return `<a class="ev" href="event.html?id=${e.id}"><div class="cal"><span>${MON[s.getMonth()]}</span><b>${s.getDate()}</b></div>
-    <div class="tx"><b>${esc(e.t)}</b><small><span class="badge ${cls}">${cat}</span>${DAYL[s.getDay()].slice(0, 2)} ${hm(s)}–${hm(en)}</small></div>${ICON.chev}</a>`;
+    <div class="tx"><b>${esc(e.t)}</b><small><span class="badge ${cls}">${cat}</span>${e.when || DAYL[s.getDay()].slice(0, 2) + ' ' + hm(s) + '–' + hm(en)}</small></div>${ICON.chev}</a>`;
 }
 
 

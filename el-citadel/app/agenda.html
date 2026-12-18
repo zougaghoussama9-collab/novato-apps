@@ -24,17 +24,17 @@
 <div class="chips" id="ch"></div>
 <div id="list"><div class="list" style="margin-top:14px"><div class="ev"><div class="skel" style="width:52px;height:56px"></div><div class="tx"><div class="skel" style="height:14px;width:70%"></div></div></div></div></div>
 </main>
-<script src="js/content.js?v=4"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/content.js?v=7"></script>
+<script src="js/app.js?v=15"></script>
 <script src="js/config.js?v=5"></script>
 <script src="js/backend.js?v=5"></script>
 <script src="js/events-snapshot.js?v=4"></script><script>
 let all=[],cat='Alles';
-function draw(){const cats=['Alles',...new Set(all.map(e=>categorize(e.t)[0]))];
+function draw(){const cats=[...new Set(['Alles','Rack & Snack','Events','Stages',...all.map(e=>categorize(e.t)[0])])];
  $('#ch').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
  const L=all.filter(e=>cat==='Alles'||categorize(e.t)[0]===cat);let out='',k='';
  L.forEach(e=>{const s=parse(e.s),key=MONL[s.getMonth()]+' '+s.getFullYear();if(key!==k){if(k)out+='</div>';k=key;out+=`<div class="daygroup">${key}</div><div class="list">`}out+=evRow(e)});
- $('#list').innerHTML=L.length?out+'</div>':'<p class="empty">Geen events in deze categorie</p>';}
+ $('#list').innerHTML=L.length?out+'</div>':(cat==='Stages'?'<p class="empty">Momenteel geen stages gepland. Nieuwe stages verschijnen hier zodra ze op elcitadel.be staan.</p>':'<p class="empty">Geen events in deze categorie</p>');}
 $('#ch').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;draw()});
 loadEvents().then(({list,live})=>{all=list.sort((a,b)=>parse(a.s)-parse(b.s));
  $('#src').innerHTML=live?'<i></i> Live van elcitadel.be':'Laatst bijgewerkte agenda';draw();});

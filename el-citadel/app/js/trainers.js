@@ -37,6 +37,7 @@
     const b = e.target.closest('button'); if (!b) return;
     sport = b.dataset.s;
     document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-selected', x === b));
+    $('#infoPadel').hidden = sport !== 'padel'; $('#infoTennis').hidden = sport !== 'tennis';
     drawList();
   });
   $('#trainers').addEventListener('click', e => {

@@ -43,7 +43,7 @@ window.NEWS = [
       'Met het enthousiasme van onze comunidad werd maar liefst <strong>€11.024,34</strong> ingezameld.',
       'Er was ook een wintermarkt, een Moosebar-fuif, een voetbalmatch tussen (ex-)spelers van Antwerp FC en onze El Citadel-ploeg, en een 3x3 baskettoernooi. Gracias aan iedereen die erbij was!'] },
 ];
-window.NEWSLETTERS = ['november 2026', 'mei 2026', 'april 2026', 'maart 2026', 'februari 2026'];
+window.NEWSLETTERS = ['december 2026', 'november 2026', 'mei 2026', 'april 2026', 'maart 2026', 'februari 2026'];
 
 window.PHOTOS = [
   ['IMG_4749.jpg', 'De terreinen van El Citadel', 'Club'],
@@ -69,7 +69,7 @@ window.PHOTOS = [
 
 window.LESSONS = {
   padel: [
-    { k: 'Losse les', d: '1 uur met een trainer, ongeacht aantal spelers', p: '€50/u' },
+    { k: 'Privéles', d: '1 uur met een trainer · leden €50/u · niet-leden daluren €50/u', p: 'piek €85/u' },
     { k: 'Wintercyclus · met 2', d: '8 weken, 1 uur per week · leden €280 pp', p: '€376 pp' },
     { k: 'Wintercyclus · met 3', d: '8 weken, 1 uur per week · leden €208 pp', p: '€272 pp' },
     { k: 'Wintercyclus · met 4', d: '8 weken, 1 uur per week · leden €160 pp', p: '€208 pp' },

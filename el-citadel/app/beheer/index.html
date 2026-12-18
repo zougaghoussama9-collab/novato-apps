@@ -17,7 +17,7 @@
 <section id="login" class="login" hidden>
   <form class="login-card" id="loginForm">
     <img src="logo.svg" alt="El Citadel" width="90" height="64">
-    <h1>Beheer</h1>
+    <h1 id="loginTitle">Beheer</h1>
     <p class="muted">Log in om de app aan te passen.</p>
     <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
     <label for="pw">Wachtwoord</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -72,6 +72,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="admin.js"></script>
+<script>if(location.search.includes('coach')){document.getElementById('loginTitle').textContent='Coachpaneel';document.title='Coachpaneel · El Citadel'}</script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>
