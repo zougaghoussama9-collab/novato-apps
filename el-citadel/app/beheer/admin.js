@@ -67,20 +67,20 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); location.hash = ''; showLogin(); });
 
 /* ---------- routing ---------- */
-const TITLES = { overzicht: 'Overzicht', nieuws: 'Nieuws', fotos: 'Foto’s', banners: 'Banners', push: 'Pushmeldingen', lessen: 'Lesaanvragen', boekingen: 'Lesboekingen', trainers: 'Trainers' };
+const TITLES = { overzicht: 'Overzicht', nieuws: 'Nieuws', fotos: 'Foto’s', banners: 'Banners', agenda: 'Agenda', push: 'Pushmeldingen', lessen: 'Lesaanvragen', boekingen: 'Lesboekingen', trainers: 'Trainers' };
 const sheet = $('#sheet');
 function closeSheet() { sheet.hidden = true; $('#moreBtn').setAttribute('aria-expanded', 'false'); }
 $('#moreBtn').addEventListener('click', () => { const open = sheet.hidden; sheet.hidden = !open; $('#moreBtn').setAttribute('aria-expanded', String(open)); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 $('#mLogout').addEventListener('click', () => $('#logout').click());
-const VIEWS = { overzicht, nieuws, fotos, banners, push, lessen, boekingen, trainers };
+const VIEWS = { overzicht, nieuws, agenda, fotos, banners, push, lessen, boekingen, trainers };
 function route() {
   const v = (location.hash || '#overzicht').slice(1);
   const ok = VIEWS[v] && (!COACH || ['boekingen', 'trainers'].includes(v));
   const fn = ok ? VIEWS[v] : COACH ? trainers : overzicht;
   const cur = ok ? v : COACH ? 'trainers' : 'overzicht';
   document.querySelectorAll('#nav a, .tabs a, .sheet a[data-v]').forEach(a => a.dataset.v === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('#moreBtn').classList.toggle('on', ['nieuws', 'fotos', 'banners', 'lessen'].includes(cur));
+  $('#moreBtn').classList.toggle('on', ['nieuws', 'agenda', 'fotos', 'banners', 'lessen'].includes(cur));
   $('#mTitle').textContent = TITLES[cur] || 'Beheer';
   closeSheet(); scrollTo(0, 0);
   $('#view').innerHTML = '<div class="empty">Laden…</div>';
@@ -207,7 +207,7 @@ async function nieuws() {
 }
 
 /* ---------- FOTO'S ---------- */
-const CATS = ['Club', 'Interclub', 'Events', 'La Cantina', 'Jeugd', 'Sportdagen', 'Teambuilding'];
+const CATS = ['Interclub', 'Events', 'Rack & Snack', 'Tennis', 'Stages', 'Club', 'La Cantina', 'Jeugd', 'Sportdagen', 'Teambuilding'];
 async function fotos() {
   const { data, error } = await sb.from('photos').select('*').eq('club_id', CLUB.id).order('created_at', { ascending: false });
   if (error) throw error;
@@ -261,6 +261,36 @@ async function banners() {
     const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
     if (ed) { const b = data.find(x => x.id === ed.dataset.edit); openForm('Banner wijzigen', BANNER_FIELDS, { ...b, starts_at: toLocal(b.starts_at), ends_at: toLocal(b.ends_at) }, v => sb.from('banners').update(v).eq('id', b.id).then(r => { if (r.error) throw r.error; toast('Opgeslagen'); })); }
     if (del && await confirmDelete('Deze banner')) { const r = await sb.from('banners').delete().eq('id', del.dataset.del); r.error ? fail(r.error) : (toast('Verwijderd'), route()); }
+  };
+}
+
+/* ---------- AGENDA (eigen items naast elcitadel.be) ---------- */
+const AGENDA_FIELDS = [
+  { name: 'title', label: 'Titel', required: true, help: 'Bijvoorbeeld “Kids padel: start nieuwe reeks”' },
+  { name: 'category', label: 'Categorie in de agenda', type: 'select', options: ['Events', 'Rack & Snack', 'Stages'] },
+  { name: 'starts_at', label: 'Start', type: 'datetime-local', required: true },
+  { name: 'ends_at', label: 'Einde (optioneel)', type: 'datetime-local' },
+  { name: 'price', label: 'Prijs (optioneel)', help: 'Bijvoorbeeld “€10 leden · €15 niet-leden”' },
+  { name: 'description', label: 'Uitleg', type: 'textarea', help: 'Wat, voor wie, praktische info. Een lege regel maakt een nieuwe alinea.' },
+  { name: 'image_url', label: 'Afbeelding (optioneel)', type: 'image' },
+  { name: 'signup_url', label: 'Inschrijven via (optioneel)', help: 'Link (bv. Playtomic of WhatsApp-groep) of e-mailadres. Leeg = geen knop.' },
+  { name: 'published', label: 'Zichtbaar in de app', type: 'checkbox', value: true },
+];
+async function agenda() {
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const { data, error } = await sb.from('agenda_items').select('*').eq('club_id', CLUB.id).gte('starts_at', since).order('starts_at');
+  if (error) throw error;
+  $('#view').innerHTML = `<div class="vhead"><div><h1>Agenda</h1><p>Extra activiteiten in de agenda van de app, naast de events van elcitadel.be. Meteen zichtbaar.</p></div><button class="btn primary" id="add">+ Nieuw agendapunt</button></div>
+    <div class="list">${data.length ? data.map(a => `<div class="item">${a.image_url ? `<img src="${esc(a.image_url)}" alt="">` : '<img alt="">'}
+      <div class="tx"><b>${esc(a.title)} ${a.published ? '' : '<span class="pill off">verborgen</span>'}</b><small>${fmt(a.starts_at)} · ${esc(a.category)}${a.price ? ' · ' + esc(a.price) : ''}</small></div>
+      <div class="acts"><button class="btn" data-edit="${a.id}">Wijzig</button><button class="btn danger" data-del="${a.id}" aria-label="Verwijder">✕</button></div></div>`).join('')
+      : '<p class="empty">Nog geen eigen agendapunten. Events op elcitadel.be verschijnen vanzelf in de app.</p>'}</div>`;
+  const check = v => { if (v.ends_at && v.ends_at < v.starts_at) throw new Error('“Einde” moet na “Start” liggen'); return v; };
+  $('#add').onclick = () => openForm('Nieuw agendapunt', AGENDA_FIELDS, {}, v => sb.from('agenda_items').insert({ ...check(v), club_id: CLUB.id }).then(r => { if (r.error) throw r.error; toast('Staat in de agenda'); }));
+  $('#view').onclick = async e => {
+    const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+    if (ed) { const a = data.find(x => x.id === ed.dataset.edit); openForm('Agendapunt wijzigen', AGENDA_FIELDS, { ...a, starts_at: toLocal(a.starts_at), ends_at: toLocal(a.ends_at) }, v => sb.from('agenda_items').update(check(v)).eq('id', a.id).then(r => { if (r.error) throw r.error; toast('Opgeslagen'); })); }
+    if (del && await confirmDelete('Dit agendapunt')) { const r = await sb.from('agenda_items').delete().eq('id', del.dataset.del); r.error ? fail(r.error) : (toast('Verwijderd'), route()); }
   };
 }
 

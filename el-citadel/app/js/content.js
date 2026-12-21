@@ -74,6 +74,8 @@ window.LESSONS = {
     { k: 'Wintercyclus · met 3', d: '8 weken, 1 uur per week · leden €208 pp', p: '€272 pp' },
     { k: 'Wintercyclus · met 4', d: '8 weken, 1 uur per week · leden €160 pp', p: '€208 pp' },
     { k: 'Kids', d: '10 lessen · woensdag 15u–16u', p: '€160' },
+    { k: 'Maandstage · 2 dagen', d: 'dinsdag & donderdag 10u–12u · leden €60', p: '€80' },
+    { k: 'Maandstage · 1 dag', d: 'dinsdag of donderdag 10u–12u · leden €30', p: '€40' },
   ],
   tennis: [
     { k: 'Jeugd 6–16 jaar', d: '8 lessen · groep van max. 4', p: '€90 pp' },

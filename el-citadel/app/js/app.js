@@ -54,9 +54,11 @@ function toast(msg) {
 }
 
 /* ---------- events: live van elcitadel.be, met snapshot als reserve ---------- */
-function categorize(title) {
+const CAT_CLS = { 'Rack & Snack': 'y', 'Events': 'p' };
+function categorize(title, cat) {
+  if (cat) return [cat, CAT_CLS[cat] || ''];
   const t = title.toLowerCase();
-  if (t.includes('stage') || t.includes('lessenreeks')) return ['Stages', ''];
+  if (t.includes('stage') || t.includes('lessenreeks') || t.includes('kids padel')) return ['Stages', ''];
   if (t.includes('les')) return ['Lessen', ''];
   if (t.includes('rack')) return ['Rack & Snack', 'y'];
   if (t.includes('dinner') || t.includes('sjansen') || t.includes('jingle')) return ['Events', 'p'];
@@ -110,6 +112,11 @@ function withWeekly(list) {
       d: '8 lessen van anderhalf uur, start in de week van 11 januari.',
       html: '<p><strong>8 lessen van anderhalf uur</strong>, start in de week van 11 januari.</p><h3>Lesweken</h3><ol><li>week van 11/1</li><li>week van 18/1</li><li>week van 25/1</li><li>week van 1/2</li><li>week van 15/2</li><li>week van 22/2</li><li>week van 1/3</li><li>week van 8/3</li></ol><h3>Inhaalweken</h3><p>Week van 15/3 en week van 22/3. Desnoods kunnen lessen ook worden ingehaald in de week van 8/2 (krokusvakantie).</p><h3>Prijzen</h3><ul><li>4 personen: €240 pp</li><li>3 personen: €295 pp</li><li>2 personen: €405 pp</li></ul><p>Info en inschrijven: <a href="mailto:padelschool@elcitadel.be">padelschool@elcitadel.be</a></p>',
       url: 'https://elcitadel.be/lessen/' });
+  if (new Date('2027-01-06T23:59:00') >= now && !out.some(e => e.id === 'kids-2027'))
+    out.push({ id: 'kids-2027', t: 'Kids padel: start nieuwe reeks', s: '2027-01-06 15:00:00', e: '2027-01-06 16:00:00', cost: '€160 voor 10 lessen', img: '',
+      d: 'Kids padel start op woensdag 6 januari: 10 lessen, elke woensdag van 15u tot 16u.',
+      html: '<p><strong>Kids padel</strong> start op <strong>woensdag 6 januari</strong>.</p><p>10 lessen, elke woensdag van 15u tot 16u.</p><p>Info en inschrijven: <a href="mailto:padelschool@elcitadel.be">padelschool@elcitadel.be</a></p>',
+      url: 'https://elcitadel.be/lessen/' });
   return out;
 }
 const MONTHNAME = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
@@ -121,6 +128,18 @@ const MAANDSTAGES = [
   ['2027-05', [11, 13], 'aanvallende smash & verdedigen'],
   ['2027-06', [15, 17], 'opslag, terugslag en wedstrijden'],
 ];
+/* agendapunten die de club zelf toevoegt in het beheerpaneel */
+async function withClub(list) {
+  try {
+    if (!window.Backend || !Backend.agenda) return list;
+    const pad = n => String(n).padStart(2, '0');
+    const loc = d => { d = new Date(d); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`; };
+    const rows = await Backend.agenda();
+    return list.concat(rows.map(r => ({ id: 'ag-' + r.id, t: r.title, cat: r.category, s: loc(r.starts_at), e: loc(r.ends_at || r.starts_at),
+      cost: r.price || '', img: r.image_url || '', d: r.description || '', signup: r.signup_url || '',
+      html: (r.description || '').split(/\n{2,}/).map(x => '<p>' + esc(x).replace(/\n/g, '<br>') + '</p>').join(''), url: '' })));
+  } catch (e) { return list; }
+}
 async function loadEvents() {
   const today = new Date(); const ymd = today.toISOString().slice(0, 10);
   try {
@@ -130,11 +149,11 @@ async function loadEvents() {
     const j = await r.json();
     const list = j.events.map(normalize);
     try { localStorage.setItem('ec-events', JSON.stringify(list)); } catch (e) {}
-    return { list: withWeekly(list), live: true };
+    return { list: await withClub(withWeekly(list)), live: true };
   } catch (err) {
     let list = null; try { list = JSON.parse(localStorage.getItem('ec-events')); } catch (e) {}
     list = (list || window.EV_SNAPSHOT || []).map(x => ({ ...x, img: x.img && !x.img.startsWith('http') ? 'https://elcitadel.be/wp-content/uploads/' + x.img : x.img }));
-    return { list: withWeekly(list.filter(x => parse(x.e) >= new Date(ymd))), live: false };
+    return { list: await withClub(withWeekly(list.filter(x => parse(x.e) >= new Date(ymd)))), live: false };
   }
 }
 function evImg(e) {
@@ -147,7 +166,7 @@ function evImg(e) {
   return 'img/club/IMG_4749.jpg';
 }
 function evRow(e) {
-  const s = parse(e.s), en = parse(e.e), [cat, cls] = categorize(e.t);
+  const s = parse(e.s), en = parse(e.e), [cat, cls] = categorize(e.t, e.cat);
   return `<a class="ev" href="event.html?id=${e.id}"><div class="cal"><span>${MON[s.getMonth()]}</span><b>${s.getDate()}</b></div>
     <div class="tx"><b>${esc(e.t)}</b><small><span class="badge ${cls}">${cat}</span>${e.when || DAYL[s.getDay()].slice(0, 2) + ' ' + hm(s) + '–' + hm(en)}</small></div>${ICON.chev}</a>`;
 }

@@ -31,10 +31,10 @@
 <h2 class="sec" style="padding-top:6px">Laatste Instagram-posts</h2>
 <div id="posts"></div>
 </main>
-<script src="js/content.js?v=7"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/content.js?v=8"></script>
+<script src="js/app.js?v=17"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=5"></script>
+<script src="js/backend.js?v=6"></script>
 <script src="js/ig-data.js"></script><script>
 $('#posts').innerHTML=IG.map(p=>`<a class="igpost" href="${p.url}" target="_blank" rel="noopener"><p>${esc(p.cap)}</p><small><span>${p.url.includes('/reel/')?'Reel':'Post'}</span><b>Bekijk op Instagram →</b></small></a>`).join('');
 </script>

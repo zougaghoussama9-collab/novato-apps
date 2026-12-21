@@ -69,6 +69,11 @@
       const rows = await load('photos', id => `photos?club_id=eq.${id}&order=sort.asc,created_at.desc&limit=200`, null);
       return rows && rows.length ? rows.map(p => [p.url, p.caption || '', p.category]) : window.PHOTOS.map(p => ['img/club/' + p[0], p[1], p[2]]);
     },
+    async agenda() {
+      const since = new Date(Date.now() - 864e5).toISOString();
+      const rows = await load('agenda', id => `agenda_items?club_id=eq.${id}&published=eq.true&starts_at=gte.${since}&order=starts_at.asc&limit=100`, null);
+      return rows || [];
+    },
     async banner() {
       const now = new Date().toISOString();
       const rows = await load('banner', id => `banners?club_id=eq.${id}&active=eq.true&or=(starts_at.is.null,starts_at.lte.${now})&or=(ends_at.is.null,ends_at.gte.${now})&order=created_at.desc&limit=1`, []);

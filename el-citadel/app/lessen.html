@@ -36,12 +36,13 @@
 </form>
 <p class="muted" id="to"></p>
 </main>
-<script src="js/content.js?v=7"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/content.js?v=8"></script>
+<script src="js/app.js?v=17"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=5"></script>
+<script src="js/backend.js?v=6"></script>
 <script>
 let sport='padel',pick=0;
+{const q=new URLSearchParams(location.search),f=q.get('f');if(f){const i=LESSONS.padel.findIndex(l=>l.k.toLowerCase().startsWith(f));if(i>=0)pick=i}if(q.get('m'))document.getElementById('m').value=q.get('m')}
 function draw(){$('#opts').innerHTML=LESSONS[sport].map((l,i)=>`<button type="button" class="opt" role="radio" aria-checked="${i===pick}" data-i="${i}"><span class="dot"></span><span class="tx"><b>${l.k}</b><small>${l.d}</small></span><span class="pr">${l.p}</span></button>`).join('');
  $('#to').textContent='Je aanvraag komt rechtstreeks bij '+(sport==='padel'?'de padelschool':'de tennisschool')+' van El Citadel terecht.';}
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sport=b.dataset.s;pick=0;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});
