@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-tab="nieuws">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -24,10 +24,10 @@
 <div class="big" style="padding-top:16px"><div class="kicker" id="k"></div><h1 id="t" style="font-size:2.2rem"></h1></div>
 <div class="prose" id="b" style="padding-top:0"></div><div class="stack" id="act"></div>
 </main>
-<script src="js/content.js?v=8"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/content.js?v=10"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=6"></script>
+<script src="js/backend.js?v=8"></script>
 <script>
 Backend.news().then(ALL=>{const n=ALL.find(x=>String(x.id)===new URLSearchParams(location.search).get('id'))||ALL[0];
 document.title=n.t+' · El Citadel';$('.head .small').textContent=n.t;$('#img').src=n.img;$('#k').textContent=n.tag+' · '+n.date;$('#t').textContent=n.t;

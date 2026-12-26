@@ -119,9 +119,11 @@
     e.preventDefault();
     const n = $('#n'), t = $('#t'), em = $('#em');
     n.parentElement.classList.toggle('bad', !n.value.trim());
-    t.parentElement.classList.toggle('bad', !t.value.trim() && !em.value.trim());
+    const emOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim());
+    t.parentElement.classList.remove('bad');
+    em.parentElement.classList.toggle('bad', !emOk);
     if (!n.value.trim()) return n.focus();
-    if (!t.value.trim() && !em.value.trim()) return t.focus();
+    if (!emOk) return em.focus();
     try { localStorage.setItem('ec-me', JSON.stringify({ n: n.value.trim(), t: t.value.trim(), em: em.value.trim(), lv: $('#lv').value })); } catch (err) {}
     const btn = e.submitter || $('#f button'); btn.disabled = true; btn.textContent = 'Boeken…';
     await Backend.enablePush();
@@ -131,7 +133,7 @@
         p_players: $('#sp').value, p_message: $('#m').value.trim() || null });
       Backend.track('tap:trainer-booking');
       const d = new Date(slot);
-      $('#dTxt').innerHTML = `Je les met <b>${esc(trainer.name)}</b> op <b>${longDate(d)} om ${hh(d)}</b> is aangevraagd. Je krijgt een melding zodra de club ze bevestigt.`;
+      $('#dTxt').innerHTML = `Je les met <b>${esc(trainer.name)}</b> op <b>${longDate(d)} om ${hh(d)}</b> is aangevraagd. Je krijgt een melding of mail zodra de club ze bevestigt.`;
       $('#m').value = '';
       show('vDone', 'Gelukt');
     } catch (err) {

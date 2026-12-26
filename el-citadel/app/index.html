@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-tab="home">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -40,10 +40,10 @@
 <div class="wrap"><a class="hero-tile" href="cantina.html" style="background:var(--peach);color:var(--ink)"><img src="img/club/DOP_3769-1024x683.jpg" alt="Het terras van La Cantina" width="1024" height="683" loading="lazy"><div class="in"><div class="h">Het kloppende hart van de club</div><p>Elke dag open vanaf 09.00. Verwarmd terras.</p></div></a></div>
 <p class="foot">El Citadel · Verlengde Schanslaan, 2150 Borsbeek</p>
 </main>
-<script src="js/content.js?v=8"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/content.js?v=10"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=6"></script>
+<script src="js/backend.js?v=8"></script>
 <script src="js/events-snapshot.js?v=4"></script><script>
 const h=new Date().getHours();$('#greet').textContent=h<12?'Goeiemorgen':h<18?'Goeiemiddag':'Goeienavond';
 Backend.news().then(N=>{$('#homeNews').innerHTML=N.slice(0,5).map(n=>`<a class="card" href="artikel.html?id=${n.id}"><img src="${esc(n.img)}" alt="" loading="lazy"><div><span class="kicker">${esc(n.tag)}</span><b>${esc(n.t)}</b></div></a>`).join('');});

@@ -131,6 +131,8 @@ h2.sec a{font-family:var(--body);text-transform:none;font-size:.9rem;font-weight
 .prose p+p{margin-top:12px}
 .prose h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.4rem;line-height:1;margin:22px 0 8px;color:var(--ink)}
 .prose strong{color:var(--ink)}
+.prose ol,.prose ul{padding-left:1.5em;margin:6px 0}
+.prose li{margin:2px 0;padding-left:2px}
 .facts{margin:0 18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l)}
 .facts .cell{min-height:54px}
 

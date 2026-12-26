@@ -44,6 +44,8 @@ async function bootInner() {
     const { data: mine } = await sb.from('trainers').select('id').eq('club_id', club.id).eq('user_id', UID);
     if (!mine || !mine.length) { await sb.auth.signOut(); showLogin('Dit account heeft geen beheerrechten voor deze club.'); return; }
     COACH = mine.map(t => t.id);
+    /* dit toestel koppelen aan de coach: zo krijgt hij een melding als de club een les bevestigt */
+    try { const tok = JSON.parse(localStorage.getItem('ec-push-token')); if (tok) await sb.from('trainers').update({ push_token: tok }).in('id', COACH); } catch (e) {}
   }
   CLUB = club;
   document.body.classList.toggle('coach', !!COACH);
@@ -67,20 +69,20 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); location.hash = ''; showLogin(); });
 
 /* ---------- routing ---------- */
-const TITLES = { overzicht: 'Overzicht', nieuws: 'Nieuws', fotos: 'Foto’s', banners: 'Banners', agenda: 'Agenda', push: 'Pushmeldingen', lessen: 'Lesaanvragen', boekingen: 'Lesboekingen', trainers: 'Trainers' };
+const TITLES = { overzicht: 'Overzicht', nieuws: 'Nieuws', fotos: 'Foto’s', banners: 'Banners', agenda: 'Agenda', teksten: 'Prijzen & contact', push: 'Pushmeldingen', lessen: 'Lesaanvragen', boekingen: 'Lesboekingen', trainers: 'Trainers' };
 const sheet = $('#sheet');
 function closeSheet() { sheet.hidden = true; $('#moreBtn').setAttribute('aria-expanded', 'false'); }
 $('#moreBtn').addEventListener('click', () => { const open = sheet.hidden; sheet.hidden = !open; $('#moreBtn').setAttribute('aria-expanded', String(open)); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 $('#mLogout').addEventListener('click', () => $('#logout').click());
-const VIEWS = { overzicht, nieuws, agenda, fotos, banners, push, lessen, boekingen, trainers };
+const VIEWS = { overzicht, nieuws, agenda, teksten, fotos, banners, push, lessen, boekingen, trainers };
 function route() {
   const v = (location.hash || '#overzicht').slice(1);
   const ok = VIEWS[v] && (!COACH || ['boekingen', 'trainers'].includes(v));
   const fn = ok ? VIEWS[v] : COACH ? trainers : overzicht;
   const cur = ok ? v : COACH ? 'trainers' : 'overzicht';
   document.querySelectorAll('#nav a, .tabs a, .sheet a[data-v]').forEach(a => a.dataset.v === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('#moreBtn').classList.toggle('on', ['nieuws', 'agenda', 'fotos', 'banners', 'lessen'].includes(cur));
+  $('#moreBtn').classList.toggle('on', ['nieuws', 'agenda', 'teksten', 'fotos', 'banners', 'lessen'].includes(cur));
   $('#mTitle').textContent = TITLES[cur] || 'Beheer';
   closeSheet(); scrollTo(0, 0);
   $('#view').innerHTML = '<div class="empty">Laden…</div>';
@@ -276,6 +278,58 @@ const AGENDA_FIELDS = [
   { name: 'signup_url', label: 'Inschrijven via (optioneel)', help: 'Link (bv. Playtomic of WhatsApp-groep) of e-mailadres. Leeg = geen knop.' },
   { name: 'published', label: 'Zichtbaar in de app', type: 'checkbox', value: true },
 ];
+/* ---------- PRIJZEN & CONTACT ---------- */
+const CPAGES = [['Veldprijzen, credits & lidmaatschap', '../boeken.html'], ['Lessen & trainers', '../trainers.html'], ['Contact', '../meer.html'], ['Teambuilding & sportdagen', '../teambuilding.html'], ['La Cantina', '../cantina.html']];
+async function teksten() {
+  const { data, error } = await sb.from('app_content').select('key, value').eq('club_id', CLUB.id);
+  if (error) throw error;
+  const cur = Object.fromEntries((data || []).map(r => [r.key, r.value]));
+  const seen = new Set(), groups = [];
+  for (const [title, url] of CPAGES) {
+    const html = await fetch(url, { cache: 'no-store' }).then(r => r.text());
+    const d = new DOMParser().parseFromString(html, 'text/html'), F = [];
+    d.querySelectorAll('[data-k],[data-kmail],[data-ktel]').forEach(el => {
+      const k = el.dataset.k || el.dataset.kmail || el.dataset.ktel; if (seen.has(k)) return; seen.add(k);
+      const href = el.getAttribute('href') || '';
+      const def = el.dataset.k ? el.textContent.trim() : el.dataset.kmail ? href.replace(/^mailto:/, '').split('?')[0] : (el.querySelector(`[data-k="${k}"]`)?.textContent.trim() || href.replace(/^tel:/, ''));
+      F.push({ k, label: el.dataset.kl || k, def, type: el.dataset.kmail ? 'mail' : el.dataset.ktel ? 'tel' : '' });
+    });
+    if (F.length) groups.push([title, F]);
+  }
+  const L = window.LESSONS_DEFAULT || {};
+  const les = Object.keys(L).flatMap(sp => L[sp].flatMap((l, i) => [
+    { k: `les.${sp}.${i}.d`, label: `${sp === 'padel' ? 'Padel' : 'Tennis'} · ${l.k} · uitleg`, def: l.d },
+    { k: `les.${sp}.${i}.p`, label: `${sp === 'padel' ? 'Padel' : 'Tennis'} · ${l.k} · prijs`, def: l.p }]));
+  groups.splice(2, 0, ['Lesprijzen (lesaanvraag)', les]);
+  groups.splice(3, 0, ['Rack & Snack', [{ k: 'prijs.racksnack', label: 'Prijs Rack & Snack', def: (window.EC_DEF || {})['prijs.racksnack'] || '' }]]);
+  groups.push(['WhatsApp-groepen', (window.WA_DEFAULT || []).flatMap((g, i) => [
+    { k: `wa.${i}.naam`, label: `Groep ${i + 1} · naam`, def: g[0] }, { k: `wa.${i}.link`, label: `Groep ${i + 1} · link`, def: g[1], type: 'url' }])]);
+  const all = groups.flatMap(g => g[1]); const byK = Object.fromEntries(all.map(f => [f.k, f]));
+  $('#view').innerHTML = `<div class="vhead"><div><h1>Prijzen &amp; contact</h1><p>Pas prijzen, lesprijzen, e-mailadressen, telefoonnummers en WhatsApp-groepen aan. Na opslaan ziet iedereen het meteen in de app.</p></div></div>
+    ${groups.map(([t, F]) => `<section class="card cgrp"><h2>${esc(t)}</h2>${F.map(f => `<div class="field crow" data-k="${esc(f.k)}"><label>${esc(f.label)}</label>
+      <div class="cin"><input value="${esc(cur[f.k] ?? f.def)}" ${f.type === 'mail' ? 'type="text" inputmode="email" autocapitalize="none"' : f.type === 'tel' ? 'type="tel"' : f.type === 'url' ? 'type="url" autocapitalize="none"' : 'type="text"'} maxlength="500">
+      <button type="button" class="link creset" title="Terug naar origineel: ${esc(f.def)}" ${f.k in cur ? '' : 'hidden'}>↺ origineel</button></div></div>`).join('')}</section>`).join('')}
+    <div class="csave"><span id="cnt">Geen wijzigingen</span><button class="btn primary" id="csave" disabled>Opslaan</button></div>`;
+  const dirty = () => { const n = [...document.querySelectorAll('.crow')].filter(r => r.querySelector('input').value.trim() !== (cur[r.dataset.k] ?? byK[r.dataset.k].def)).length;
+    $('#cnt').textContent = n ? `${n} wijziging${n > 1 ? 'en' : ''} nog niet opgeslagen` : 'Geen wijzigingen'; $('#csave').disabled = !n; };
+  $('#view').oninput = e => { const r = e.target.closest('.crow'); if (!r) return; r.classList.toggle('changed', e.target.value.trim() !== (cur[r.dataset.k] ?? byK[r.dataset.k].def)); dirty(); };
+  $('#view').onclick = e => { if (!e.target.matches('.creset')) return; const r = e.target.closest('.crow'); r.querySelector('input').value = byK[r.dataset.k].def; r.classList.add('changed'); dirty(); };
+  $('#csave').onclick = async () => {
+    const up = [], del = [];
+    for (const r of document.querySelectorAll('.crow')) {
+      const k = r.dataset.k, v = r.querySelector('input').value.trim(), f = byK[k];
+      if (v === (cur[k] ?? f.def)) continue;
+      if (f.type === 'mail' && v && !v.split(',').every(m => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.trim()))) { toast(`Ongeldig e-mailadres bij "${f.label}"`, true); r.querySelector('input').focus(); return; }
+      if (f.type === 'url' && v && !/^https:\/\//.test(v)) { toast(`De link bij "${f.label}" moet met https:// beginnen`, true); r.querySelector('input').focus(); return; }
+      if (!v || v === f.def) del.push(k); else up.push({ club_id: CLUB.id, key: k, value: v, updated_at: new Date().toISOString() });
+    }
+    $('#csave').disabled = true;
+    if (up.length) { const r = await sb.from('app_content').upsert(up, { onConflict: 'club_id,key' }); if (r.error) { $('#csave').disabled = false; return fail(r.error); } }
+    if (del.length) { const r = await sb.from('app_content').delete().eq('club_id', CLUB.id).in('key', del); if (r.error) { $('#csave').disabled = false; return fail(r.error); } }
+    toast('Opgeslagen: de app toont dit nu bij iedereen'); route();
+  };
+}
+
 async function agenda() {
   const since = new Date(Date.now() - 864e5).toISOString();
   const { data, error } = await sb.from('agenda_items').select('*').eq('club_id', CLUB.id).gte('starts_at', since).order('starts_at');
@@ -368,12 +422,12 @@ async function boekingen() {
         <div class="tx"><b>${esc(b.name)} <span class="pill ${b.status}">${BST[b.status]}</span></b>
         <small>${esc(T[b.trainer_id] || '?')} · ${esc(b.sport)} · ${esc(b.level || '')} · ${esc(b.players || '')}</small>
         <small>${b.phone ? `<a class="link" href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : ''} ${b.email ? `<a class="link" href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ''}${b.message ? ` · “${esc(b.message)}”` : ''}</small></div>
-        <div class="acts">${b.status !== 'bevestigd' && b.status !== 'geannuleerd' ? `<button class="btn primary" data-set="bevestigd" data-id="${b.id}">Bevestig</button>` : ''}
-        ${b.status !== 'geannuleerd' ? `<button class="btn danger" data-set="geannuleerd" data-id="${b.id}">Annuleer</button>` : ''}</div></div>`;
+        <div class="acts">${COACH ? '' : `${b.status !== 'bevestigd' && b.status !== 'geannuleerd' ? `<button class="btn primary" data-set="bevestigd" data-id="${b.id}">Bevestig</button>` : ''}
+        ${b.status !== 'geannuleerd' ? `<button class="btn danger" data-set="geannuleerd" data-id="${b.id}">Annuleer</button>` : ''}`}</div></div>`;
     });
     $('#bl').innerHTML = out || '<p class="empty">Geen boekingen.</p>';
   };
-  $('#view').innerHTML = `<div class="vhead"><div><h1>Lesboekingen</h1><p>Lessen die spelers bij een trainer boeken. Bevestig of annuleer: de speler krijgt automatisch een melding.</p></div>
+  $('#view').innerHTML = `<div class="vhead"><div><h1>Lesboekingen</h1><p>${COACH ? 'Je lessen die de club bevestigd heeft.' : 'Lessen die spelers bij een trainer boeken. Bevestig of annuleer: de speler en de coach krijgen automatisch een melding in de app.'}</p></div>
     <select id="tf" style="width:auto"><option value="alle">Alle trainers</option>${(tr || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>
     <div id="bl" class="list"></div>`;
   $('#tf').value = T[filt] ? filt : 'alle'; filt = $('#tf').value;
@@ -426,7 +480,7 @@ async function trainers() {
             <button class="btn" data-addx="${t.id}">+ Afwezigheid of extra uren</button></div>
         </div></div>`;
     }).join('') : '<p class="empty">Nog geen trainers. Voeg de eerste toe met foto en vaste uren.</p>'}`;
-  const save = (row, v) => { const { sport, ...rest } = v; rest.sports = SPORTS[sport] || ['padel']; return row ? sb.from('trainers').update(rest).eq('id', row.id) : sb.from('trainers').insert({ ...rest, club_id: CLUB.id }); };
+  const save = (row, v) => { const { sport, ...rest } = v; if (!COACH) rest.sports = SPORTS[sport] || ['padel']; return row ? sb.from('trainers').update(rest).eq('id', row.id) : sb.from('trainers').insert({ ...rest, club_id: CLUB.id }); };
   if ($('#add')) $('#add').onclick = () => openForm('Nieuwe trainer', TRAINER_FIELDS, {}, v => save(null, v).then(r => { if (r.error) throw r.error; toast('Trainer toegevoegd. Voeg nu de vaste uren toe.'); }));
   $('#view').onclick = async e => {
     const g = a => e.target.closest(`[${a}]`)?.getAttribute(a);

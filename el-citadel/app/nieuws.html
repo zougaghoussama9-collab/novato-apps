@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-tab="nieuws">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -25,10 +25,10 @@
 <h2 class="sec">Nieuwsbrieven</h2><div class="list" id="nb"></div>
 <h2 class="sec">Nuestra historia</h2><div class="list" id="nl"></div>
 </main>
-<script src="js/content.js?v=8"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/content.js?v=10"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=6"></script>
+<script src="js/backend.js?v=8"></script>
 <script>
 Backend.news().then(ALL=>{const [f,...r]=ALL;
 $('#feat').innerHTML=`<a href="artikel.html?id=${f.id}" aria-label="${esc(f.t)}" style="display:block;border-radius:22px;overflow:hidden;border:1px solid var(--line)"><img src="${esc(f.img)}" alt="" style="display:block;width:100%;height:auto"></a>`;

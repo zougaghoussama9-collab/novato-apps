@@ -165,7 +165,7 @@
       FM.addListener('notificationActionPerformed', ev => {
         const link = ev.notification && ev.notification.data && ev.notification.data.link;
         window.Backend.track('tap:push');
-        if (link && /^[a-z-]+\.html/.test(link)) location.href = link;
+        if (link && /^(beheer\/)?[a-z-]+\.html/.test(link)) location.href = link;
       });
     }
   }
@@ -178,4 +178,21 @@
     else if (h.includes('instagram.com')) window.Backend.track('tap:instagram');
     else if (h.includes('chat.whatsapp')) window.Backend.track('tap:whatsapp');
   }, true);
+
+  /* ---------- prijzen & contact uit Clubbeheer (app_content) ---------- */
+  function applyContent(o) {
+    document.querySelectorAll('[data-k]').forEach(el => { if (el.dataset.kd === undefined) el.dataset.kd = el.textContent; el.textContent = o[el.dataset.k] || el.dataset.kd; });
+    document.querySelectorAll('[data-kmail]').forEach(a => { if (a.dataset.kd === undefined) a.dataset.kd = a.getAttribute('href'); const d = a.dataset.kd, v = o[a.dataset.kmail];
+      a.setAttribute('href', v ? 'mailto:' + v.replace(/\s+/g, '') + (d.includes('?') ? d.slice(d.indexOf('?')) : '') : d); });
+    document.querySelectorAll('[data-ktel]').forEach(a => { if (a.dataset.kd === undefined) a.dataset.kd = a.getAttribute('href'); const v = o[a.dataset.ktel];
+      a.setAttribute('href', v ? 'tel:' + v.replace(/[^\d+]/g, '').replace(/^0/, '+32') : a.dataset.kd); });
+  }
+  window.applyContent = applyContent;
+  applyContent(cacheGet('content') || {});
+  if (ready) club().then(id => rest(`app_content?club_id=eq.${id}&select=key,value`)).then(rows => {
+    const o = {}; (rows || []).forEach(r => { o[r.key] = r.value; });
+    const changed = JSON.stringify(o) !== JSON.stringify(cacheGet('content') || {});
+    cacheSet('content', o); window.EC_OVR = o; if (window.ecPatchData) window.ecPatchData(o); applyContent(o);
+    if (changed) document.dispatchEvent(new CustomEvent('ec-content'));
+  }).catch(() => {});
 })();

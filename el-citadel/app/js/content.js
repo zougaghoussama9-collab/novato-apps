@@ -69,7 +69,7 @@ window.PHOTOS = [
 
 window.LESSONS = {
   padel: [
-    { k: 'Privéles', d: '1 uur met een trainer · leden €50/u · niet-leden daluren €50/u', p: 'piek €85/u' },
+    { k: 'Privéles', d: '1 uur met een trainer · leden €50/u · niet-leden daluren €50/u', p: '€50/u' },
     { k: 'Wintercyclus · met 2', d: '8 weken, 1 uur per week · leden €280 pp', p: '€376 pp' },
     { k: 'Wintercyclus · met 3', d: '8 weken, 1 uur per week · leden €208 pp', p: '€272 pp' },
     { k: 'Wintercyclus · met 4', d: '8 weken, 1 uur per week · leden €160 pp', p: '€208 pp' },
@@ -95,3 +95,17 @@ window.WA_GROUPS = [
   ['P500+', 'https://chat.whatsapp.com/EHwc2IcL3UNBHUxOiF2k7d'],
   ['Rack & Snack', 'https://chat.whatsapp.com/FCXsaVyT3oM0ooxBT82PpR'],
 ];
+
+/* Prijzen, contact en WhatsApp-groepen die de club zelf aanpast in Clubbeheer (tabel app_content).
+   Standaard = wat hierboven en in de pagina's staat; afwijkingen komen uit de cache en worden door backend.js ververst. */
+window.EC_DEF = { 'prijs.racksnack': '€1 abonnees · €5 niet-abonnees' };
+window.LESSONS_DEFAULT = JSON.parse(JSON.stringify(window.LESSONS));
+window.WA_DEFAULT = JSON.parse(JSON.stringify(window.WA_GROUPS));
+window.EC_OVR = (() => { try { return JSON.parse(localStorage.getItem('ec-content')) || {}; } catch (e) { return {}; } })();
+window.ecv = k => (window.EC_OVR[k] || window.EC_DEF[k] || '');
+window.ecPatchData = o => {
+  Object.keys(window.LESSONS).forEach(s => window.LESSONS[s].forEach((l, i) => {
+    const d = window.LESSONS_DEFAULT[s][i]; l.d = o[`les.${s}.${i}.d`] || d.d; l.p = o[`les.${s}.${i}.p`] || d.p; }));
+  window.WA_GROUPS.forEach((g, i) => { const d = window.WA_DEFAULT[i]; g[0] = o[`wa.${i}.naam`] || d[0]; g[1] = o[`wa.${i}.link`] || d[1]; });
+};
+window.ecPatchData(window.EC_OVR);

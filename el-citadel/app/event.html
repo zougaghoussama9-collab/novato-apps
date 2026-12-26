@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-tab="agenda">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -26,14 +26,14 @@
 <div class="prose" id="d"></div>
 <div class="stack" id="act"></div>
 </main>
-<script src="js/content.js?v=8"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/content.js?v=10"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=6"></script>
+<script src="js/backend.js?v=8"></script>
 <script src="js/events-snapshot.js?v=4"></script><script>
 const id=new URLSearchParams(location.search).get('id');
 loadEvents().then(({list})=>{const e=list.find(x=>String(x.id)===id);if(!e){$('#t').textContent='Event niet gevonden';return}
- if(/rack/i.test(e.t))e.cost='€1 leden · €5 niet-leden';
+ if(/rack/i.test(e.t))e.cost=ecv('prijs.racksnack');
  document.title=e.t+' · El Citadel';$('.head .small').textContent=e.t;
  const s=parse(e.s),en=parse(e.e);$('#img').src=e.img||evImg(e);$('#img').onerror=function(){this.src=evImg(e)};
  $('#cat').textContent=categorize(e.t, e.cat)[0];$('#t').textContent=e.t;
@@ -41,7 +41,7 @@ loadEvents().then(({list})=>{const e=list.find(x=>String(x.id)===id);if(!e){$('#
   <div class="cell"><span class="ic" style="background:var(--teal-soft)">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'}</span><span class="tx"><b>El Citadel</b><small>Verlengde Schanslaan, 2150 Borsbeek</small></span></div>`+(e.cost?`<div class="cell"><span class="ic" style="background:#fbf0c2">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg>'}</span><span class="tx"><b>${esc(e.cost)}</b></span></div>`:'');
  $('#d').innerHTML=e.html||('<p>'+esc(e.d)+'</p>');
  const reg=!/rack/i.test(e.t)&&(/playtomic/i.test(e.d)||/dinner|jingle/i.test(e.t));
- $('#act').innerHTML=(e.signup?`<a class="btn court" href="${esc(e.signup.includes('@')&&!e.signup.startsWith('mailto:')?'mailto:'+e.signup:e.signup)}" target="_blank" rel="noopener">Inschrijven</a>`:/rack/i.test(e.t)?`<a class="btn court" href="https://chat.whatsapp.com/FCXsaVyT3oM0ooxBT82PpR" target="_blank" rel="noopener">Inschrijven via WhatsApp</a>`:reg?`<a class="btn court" href="https://playtomic.com/clubs/el-citadel" target="_blank" rel="noopener">Inschrijven via Playtomic</a>`:/stage/i.test(e.t)?`<a class="btn court" href="lessen.html?f=${/maandstage/i.test(e.t)?'maandstage':''}&m=${encodeURIComponent(e.t+' ('+DAYL[parse(e.s).getDay()]+' '+parse(e.s).getDate()+' '+MONL[parse(e.s).getMonth()]+')')}">Inschrijven</a>`:'')+
+ $('#act').innerHTML=(e.signup?`<a class="btn court" href="${esc(e.signup.includes('@')&&!/^(mailto:|https?:)/.test(e.signup)?'mailto:'+e.signup:e.signup)}"${/^https?:/.test(e.signup)?' target="_blank" rel="noopener"':''}>Inschrijven</a>`:/rack/i.test(e.t)?`<a class="btn court" href="https://chat.whatsapp.com/FCXsaVyT3oM0ooxBT82PpR" target="_blank" rel="noopener">Inschrijven via WhatsApp</a>`:reg?`<a class="btn court" href="https://playtomic.com/clubs/el-citadel" target="_blank" rel="noopener">Inschrijven via Playtomic</a>`:/stage/i.test(e.t)?`<a class="btn court" href="lessen.html?f=${/maandstage/i.test(e.t)?'maandstage':''}&m=${encodeURIComponent(e.t+' ('+DAYL[parse(e.s).getDay()]+' '+parse(e.s).getDate()+' '+MONL[parse(e.s).getMonth()]+')')}">Inschrijven</a>`:'')+
   `<button class="btn line" id="ics">Zet in mijn agenda</button>`+(e.url?`<a class="btn line" href="${e.url}" target="_blank" rel="noopener">Bekijk op elcitadel.be</a>`:'');
  $('#ics').onclick=()=>addToCalendar({id:e.id,title:e.t,start:s,end:en,location:'El Citadel, Verlengde Schanslaan, 2150 Borsbeek',url:e.url,description:e.d});
 });

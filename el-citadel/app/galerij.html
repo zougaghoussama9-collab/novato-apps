@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-tab="home">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -24,10 +24,10 @@
 <div class="chips" id="ch" style="margin-bottom:14px"></div><div class="masonry" id="g"></div>
 <div class="lb" id="lb" role="dialog" aria-label="Foto"><span class="n" id="cnt"></span><button class="x" id="x" aria-label="Sluiten"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="track" id="tr"></div></div>
 </main>
-<script src="js/content.js?v=8"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/content.js?v=10"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=6"></script>
+<script src="js/backend.js?v=8"></script>
 <script>
 let cat=new URLSearchParams(location.search).get('cat')||'Alles',shown=[],PH=[];
 function draw(){const cats=[...new Set(['Alles','Interclub','Events','Rack & Snack','Tennis','Stages',...PH.map(p=>p[2])])];if(!cats.includes(cat))cat='Alles';

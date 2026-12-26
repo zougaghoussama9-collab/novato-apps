@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Kies je privétrainer · El Citadel</title>
+<title>Boek een losse les · El Citadel</title>
 <meta name="theme-color" content="#faf6e1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-tab="home">
 <a class="skip" href="#main">Naar inhoud</a>
@@ -23,12 +23,12 @@
 
 <!-- 1. trainers -->
 <section id="vList">
-  <div class="big"><div class="kicker">Padelschool &amp; tennis</div><h1>Kies je privétrainer</h1><p>Bekijk wanneer je trainer vrij is en boek meteen je les. Privéles: leden <b>€50 per uur</b>. Niet-leden: daluren <b>€50 per uur</b>, piekuren <b>€85 per uur</b>.</p></div>
+  <div class="big"><div class="kicker">Padelschool &amp; tennis</div><h1>Boek een losse les</h1><p>Bekijk wanneer je trainer vrij is en boek meteen je les. Abonnees <b data-k="les.abonnee" data-kl="Privéles abonnees">€50 per uur</b>, niet-abonnees <b data-k="les.nietabonnee" data-kl="Privéles niet-abonnees">€60 per uur</b>.</p></div>
   <div class="seg" role="tablist"><button role="tab" aria-selected="true" data-s="padel">Padel</button><button role="tab" aria-selected="false" data-s="tennis">Tennis</button></div>
   <div id="trainers" class="tr-list"><div class="tr-card"><div class="skel" style="width:76px;height:76px;border-radius:18px"></div><div class="tx"><div class="skel" style="height:16px;width:60%"></div></div></div></div>
   <div id="mine"></div>
-  <div class="list" id="infoPadel" style="margin-top:18px"><a class="cell" href="mailto:padelschool@elcitadel.be"><span class="tx"><b>Vragen over lessen?</b><small>padelschool@elcitadel.be</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a></div>
-  <div class="list" id="infoTennis" style="margin-top:18px" hidden><a class="cell" href="mailto:padelschool@elcitadel.be?subject=Tennislessen"><span class="tx"><b>Welkom!</b><small>Tennislessen starten opnieuw vanaf de paasvakantie, afhankelijk van het weer. Info over de lentecyclus volgt later. Vragen? padelschool@elcitadel.be</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a><a class="cell" href="tel:+32468196807"><span class="tx"><b>Kurt</b><small>0468 19 68 07</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a><a class="cell" href="tel:+32495380767"><span class="tx"><b>Ronny</b><small>0495 38 07 67</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a></div>
+  <div class="list" id="infoPadel" style="margin-top:18px"><a class="cell" href="mailto:padelschool@elcitadel.be" data-kmail="mail.padelschool" data-kl="E-mail padelschool"><span class="tx"><b>Vragen over lessen?</b><small data-k="mail.padelschool">padelschool@elcitadel.be</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a><a class="cell" href="tel:+32495577001" data-ktel="tel.lessen" data-kl="Telefoon lessen (padel)"><span class="tx"><b>Bel ons</b><small data-k="tel.lessen">+32 495 57 70 01</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a></div>
+  <div class="list" id="infoTennis" style="margin-top:18px" hidden><a class="cell" href="mailto:padelschool@elcitadel.be?subject=Tennislessen"><span class="tx"><b>Welkom!</b><small>Tennislessen starten opnieuw vanaf de paasvakantie, afhankelijk van het weer. Info over de lentecyclus volgt later. Vragen? padelschool@elcitadel.be</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a><a class="cell" href="tel:+32468196807" data-ktel="tel.kurt" data-kl="Telefoon Kurt (tennis)"><span class="tx"><b>Kurt</b><small data-k="tel.kurt">0468 19 68 07</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a><a class="cell" href="tel:+32495380767" data-ktel="tel.ronny" data-kl="Telefoon Ronny (tennis)"><span class="tx"><b>Ronny</b><small data-k="tel.ronny">0495 38 07 67</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></a></div>
 </section>
 
 <!-- 2. beschikbaarheid -->
@@ -46,14 +46,13 @@
   <div class="list"><div class="cell"><span class="ic" id="fPh" style="background:var(--peach-soft);overflow:hidden;padding:0"></span><span class="tx"><b id="fWho"></b><small id="fWhen"></small></span></div></div>
   <form class="form" id="f" novalidate style="margin-top:14px">
     <div class="f"><label for="n">Naam</label><input id="n" autocomplete="name" enterkeyhint="next" required><div class="err">Vul je naam in</div></div>
-    <div class="f"><label for="t">Telefoon</label><input id="t" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next"><div class="err">Vul je telefoon of e-mail in</div></div>
-    <div class="f"><label for="em">E-mail</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" enterkeyhint="next"></div>
+    <div class="f"><label for="t">Telefoon</label><input id="t" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next"><div class="err">Vul je telefoonnummer in</div></div>
+    <div class="f"><label for="em">E-mail</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" enterkeyhint="next" required><div class="err">Vul een geldig e-mailadres in</div></div>
     <div class="f"><label for="lv">Niveau</label><select id="lv"><option>Beginner</option><option>P100 – P200</option><option>P200 – P300</option><option>P300 – P400</option><option>P400+</option></select></div>
     <div class="f"><label for="sp">Met hoeveel spelers?</label><select id="sp"><option>Alleen</option><option>Met 2</option><option>Met 3</option><option>Met 4</option></select></div>
     <div class="f"><label for="m">Opmerking (optioneel)</label><textarea id="m" enterkeyhint="done"></textarea></div>
     <button class="btn court" type="submit">Boek deze les</button>
   </form>
-  <p class="muted" style="padding:10px 18px 0">De club bevestigt je les zo snel mogelijk. Betalen doe je in de club.</p>
 </section>
 
 <!-- 4. klaar -->
@@ -63,10 +62,10 @@
 </section>
 
 </main>
-<script src="js/content.js?v=8"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/content.js?v=10"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=6"></script>
-<script src="js/trainers.js?v=2"></script>
+<script src="js/backend.js?v=8"></script>
+<script src="js/trainers.js?v=3"></script>
 </body>
 </html>
