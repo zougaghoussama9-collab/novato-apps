@@ -74,6 +74,10 @@
       const rows = await load('agenda', id => `agenda_items?club_id=eq.${id}&published=eq.true&starts_at=gte.${since}&order=starts_at.asc&limit=100`, null);
       return rows || [];
     },
+    async evOverrides() {
+      const rows = await load('evovr', id => `app_content?club_id=eq.${id}&key=like.ev.*&select=key,value`, []);
+      return rows || [];
+    },
     async banner() {
       const now = new Date().toISOString();
       const rows = await load('banner', id => `banners?club_id=eq.${id}&active=eq.true&or=(starts_at.is.null,starts_at.lte.${now})&or=(ends_at.is.null,ends_at.gte.${now})&order=created_at.desc&limit=1`, []);

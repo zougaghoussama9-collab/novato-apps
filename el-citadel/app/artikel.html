@@ -25,9 +25,9 @@
 <div class="prose" id="b" style="padding-top:0"></div><div class="stack" id="act"></div>
 </main>
 <script src="js/content.js?v=10"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=8"></script>
+<script src="js/backend.js?v=9"></script>
 <script>
 Backend.news().then(ALL=>{const n=ALL.find(x=>String(x.id)===new URLSearchParams(location.search).get('id'))||ALL[0];
 document.title=n.t+' · El Citadel';$('.head .small').textContent=n.t;$('#img').src=n.img;$('#k').textContent=n.tag+' · '+n.date;$('#t').textContent=n.t;

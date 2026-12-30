@@ -134,6 +134,16 @@ async function withClub(list) {
     if (!window.Backend || !Backend.agenda) return list;
     const pad = n => String(n).padStart(2, '0');
     const loc = d => { d = new Date(d); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`; };
+    /* vaste/website-items aanpassen of verbergen via app_content: key ev.<id>, value 'verberg' of JSON */
+    try {
+      const ov = await (Backend.evOverrides ? Backend.evOverrides() : []);
+      ov.forEach(({ key, value }) => {
+        const id = key.slice(3), i = list.findIndex(e => String(e.id) === id); if (i < 0) return;
+        if (/^\s*verberg/i.test(value)) { list.splice(i, 1); return; }
+        const o = JSON.parse(value); if (o.d && !o.html) o.html = o.d.split(/\n{2,}/).map(x => '<p>' + esc(x) + '</p>').join('');
+        list[i] = { ...list[i], ...o };
+      });
+    } catch (e) {}
     const rows = await Backend.agenda();
     return list.concat(rows.map(r => ({ id: 'ag-' + r.id, t: r.title, cat: r.category, s: loc(r.starts_at), e: loc(r.ends_at || r.starts_at),
       cost: r.price || '', img: r.image_url || '', d: r.description || '', signup: r.signup_url || '',

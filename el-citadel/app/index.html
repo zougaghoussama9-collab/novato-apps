@@ -41,9 +41,9 @@
 <p class="foot">El Citadel · Verlengde Schanslaan, 2150 Borsbeek</p>
 </main>
 <script src="js/content.js?v=10"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=8"></script>
+<script src="js/backend.js?v=9"></script>
 <script src="js/events-snapshot.js?v=4"></script><script>
 const h=new Date().getHours();$('#greet').textContent=h<12?'Goeiemorgen':h<18?'Goeiemiddag':'Goeienavond';
 Backend.news().then(N=>{$('#homeNews').innerHTML=N.slice(0,5).map(n=>`<a class="card" href="artikel.html?id=${n.id}"><img src="${esc(n.img)}" alt="" loading="lazy"><div><span class="kicker">${esc(n.tag)}</span><b>${esc(n.t)}</b></div></a>`).join('');});

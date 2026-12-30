@@ -38,9 +38,9 @@
 <p class="foot"><a href="privacy.html" style="color:var(--court);font-weight:700">Privacyverklaring</a><br>El Citadel app · gemaakt door Novato Digital<br><a href="beheer/index.html" style="color:var(--ink-3);font-size:.8rem;text-decoration:underline">Clubbeheer</a> · <a href="beheer/index.html?coach" style="color:var(--ink-3);font-size:.8rem;text-decoration:underline">Coachpaneel</a></p>
 </main>
 <script src="js/content.js?v=10"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/config.js?v=5"></script>
-<script src="js/backend.js?v=8"></script>
+<script src="js/backend.js?v=9"></script>
 <script>
 async function pushRow(){const st=await Backend.pushStatus();if(st==='web')return;$('#pushRow').hidden=false;
  const on=st==='granted';$('#pushTx').textContent=on?'Staan aan: je krijgt bericht bij je lessen en nieuws':st==='denied'?'Staan uit: je mist de bevestiging van je lessen':'Nog niet ingesteld';
